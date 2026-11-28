@@ -41,26 +41,29 @@ def parse_config(config: dict[str, str]
             else:
                 built_config[key] = config[key]
         elif key == "PERFECT":
-            if config[key].title() not in ("True", "False"):
+            if config[key].lower() not in ("true", "false"):
                 raise ValueError("PERFECT should be either 'True' or 'False'")
             else:
-                built_config[key] = eval(config[key])
+                built_config[key] = config[key].lower() == "true"
         elif key in ("WIDTH", "HEIGHT", "SEED"):
             built_config[key] = int(config[key])
+            if int(config[key]) <= 0:
+                raise ValueError(f"'{key}' must be positive")
         elif key in ("ENTRY", "EXIT"):
             value = tuple(map(int, config[key].split(",")))
             if len(value) != 2:
                 raise ValueError(
-                    f"Incorrect format of dictionary[{key}] value",
+                    f"Incorrect format of '{key}'" +
                     " it should be 'int,int' format"
-                    )
+                )
             built_config[key] = value
         else:
             raise ValueError(f"Invalid key: '{key}' in file 'config.txt'.")
+
     return built_config
 
 
-def check_config(config: dict[str, str]) -> None:
+def check_required_keys(config: dict[str, str]) -> None:
     REQUIRED_KEYS = [
                      "WIDTH",
                      "HEIGHT",
@@ -68,9 +71,10 @@ def check_config(config: dict[str, str]) -> None:
                      "EXIT",
                      "OUTPUT_FILE",
                      "PERFECT"
-                     ]
-    if any(key for key in REQUIRED_KEYS if key not in config):
-        raise ValueError("Invalid config")
+    ]
+    missing = tuple(key for key in REQUIRED_KEYS if key not in config)
+    if missing:
+        raise ValueError(f"Missing {', '.join(missing)} in config file")
 
 
 def build_config_dict(config_file: str
@@ -84,7 +88,7 @@ def build_config_dict(config_file: str
     if duplicate is not None:
         raise ValueError(f"Duplicated key {duplicate} in file '{config_file}'")
     config = {key: value for (key, value) in zip(keys, values)}
-    check_config(config)
+    check_required_keys(config)
     return parse_config(config)
 
 

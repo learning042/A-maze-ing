@@ -97,7 +97,7 @@ def main() -> None:
                 choice = int(input(
                     "1. Re-generate a new maze\n"
                     "2. Show / Hide the shortest path\n"
-                    "3. Change the wall colours\n"
+                    "3. Change the maze colours\n"
                     "4. Quit\n"
                     "Choice? (1-4): "
                 ))

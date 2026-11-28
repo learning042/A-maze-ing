@@ -3,7 +3,7 @@ WIDTH=10
 HEIGHT=10
 
 # Entry and exit
-ENTRY=3,2
+ENTRY=0,0
 EXIT=9,9
 
 # Output
