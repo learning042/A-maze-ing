@@ -1,6 +1,32 @@
 from render import colorize_string
 from maze import COLORS
 import readline  # noqa: F401
+from pydantic import BaseModel, Field, ValidationError, PositiveInt, NonNegativeInt, model_validator, field_validator, ConfigDict
+from typing import Literal, Any
+
+
+
+class ConfigModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    WIDTH: PositiveInt 
+    HEIGHT: PositiveInt
+    ENTRY: tuple[NonNegativeInt, NonNegativeInt]
+    EXIT: tuple[NonNegativeInt, NonNegativeInt]
+    OUTPUT_FILE: str
+    PERFECT: bool
+    SEED: int = 42
+    ALGORITHM: Literal["DFS", "KRUSKAL", "ALDOUS_BRODER"] = "DFS"
+    @field_validator("ENTRY", "EXIT", mode="before")
+    @classmethod
+    def tuple_check(cls, value: str) -> tuple[int, int]:
+        converted = tuple(map(int, value.split(",")))
+        if len(converted) != 2:
+            raise ValueError(
+                f"Incorrect format of '{value}'" +
+                " it should be 'int,int' format"
+            )
+        return converted
+
 
 
 def is_readable_line(line: str) -> bool:
@@ -27,58 +53,21 @@ def find_duplicate(keys: list[str]) -> str | None:
     return None
 
 
-def parse_config(config: dict[str, str]
-                 ) -> dict[str, str | bool | int | tuple[int, int]]:
-    built_config: dict[str, str | bool | int | tuple[int, int]] = {}
-    for key in config.keys():
-        if key == "OUTPUT_FILE":
-            built_config[key] = config[key]
-        elif key == "ALGORITHM":
-            algorithms = ("DFS", "KRUSKAL", "ALDOUS_BRODER")
-            if config[key] not in algorithms:
-                raise ValueError(
-                    f"ALGORITHM should be one of the following {algorithms}")
-            else:
-                built_config[key] = config[key]
-        elif key == "PERFECT":
-            if config[key].lower() not in ("true", "false"):
-                raise ValueError("PERFECT should be either 'True' or 'False'")
-            else:
-                built_config[key] = config[key].lower() == "true"
-        elif key in ("WIDTH", "HEIGHT", "SEED"):
-            built_config[key] = int(config[key])
-            if int(config[key]) <= 0:
-                raise ValueError(f"'{key}' must be positive")
-        elif key in ("ENTRY", "EXIT"):
-            value = tuple(map(int, config[key].split(",")))
-            if len(value) != 2:
-                raise ValueError(
-                    f"Incorrect format of '{key}'" +
-                    " it should be 'int,int' format"
-                )
-            built_config[key] = value
-        else:
-            raise ValueError(f"Invalid key: '{key}' in file 'config.txt'.")
-
-    return built_config
-
-
-def check_required_keys(config: dict[str, str]) -> None:
-    REQUIRED_KEYS = [
-                     "WIDTH",
-                     "HEIGHT",
-                     "ENTRY",
-                     "EXIT",
-                     "OUTPUT_FILE",
-                     "PERFECT"
-    ]
+def check_required_keys(config):
+    REQUIRED_KEYS = (
+            "WIDTH",
+            "HEIGHT",
+            "ENTRY",
+            "EXIT",
+            "OUTPUT_FILE",
+            "PERFECT"
+    ) 
     missing = tuple(key for key in REQUIRED_KEYS if key not in config)
     if missing:
         raise ValueError(f"Missing {', '.join(missing)} in config file")
+        
 
-
-def build_config_dict(config_file: str
-                      ) -> dict[str, str | bool | int | tuple[int, int]]:
+def build_config_dict(config_file: str) -> dict[str, str]: 
     with open(config_file, "r") as file:
         buffer = [line for line in file.read().split("\n")
                   if is_readable_line(line)]
@@ -89,7 +78,10 @@ def build_config_dict(config_file: str
         raise ValueError(f"Duplicated key {duplicate} in file '{config_file}'")
     config = {key: value for (key, value) in zip(keys, values)}
     check_required_keys(config)
-    return parse_config(config)
+    return config
+
+def build_config(config_file: str) -> ConfigModel:
+    return ConfigModel.model_validate(build_config_dict(config_file))
 
 
 def choices(colors: tuple[str, ...]) -> str:
@@ -126,3 +118,9 @@ def choose_colors() -> tuple[str, str]:
     ]
 
     return (color_wall, color_floor)
+
+
+if __name__ == "__main__":
+    config = build_config("config.txt")
+    for attr in config.__dict__:
+        print(getattr(config, attr))
