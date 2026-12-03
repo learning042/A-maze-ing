@@ -69,15 +69,15 @@ class ConfigModel(BaseModel):
 def is_readable_line(line: str) -> bool:
     line = line.strip()
     is_comment = line.startswith("#")
+    if is_comment or not line: 
+        return False
     if (
-            not is_comment
-            and (line.count("=") > 1
+            line.count("=") != 1
             or line.startswith("=")
-            or line.endswith("="))
+            or line.endswith("=")
         ):
-        print(f"Invalid line in config file: '{line}'", file=sys.stderr)
-        sys.exit(1)
-    return bool(line) and not is_comment
+        raise ValueError(f"Invalid line in config file: '{line}'")
+    return True
 
 
 # talvez trocar isso para dar uma lista de duplicatas

@@ -4,8 +4,8 @@ from maze_gen import (MazeGenerator,
                       AldousBroderGenerator
                       )
 from maze import Maze, COLORS
-from render import render_maze
-from parsing import build_config_dict, choose_colors
+from render import render_maze, colorize_string
+from parsing import build_config, choose_colors
 import os
 import random
 import subprocess
@@ -13,12 +13,11 @@ import sys
 import time
 import readline  # noqa: F401
 
-
 MAZE_ALGORITHMS = {
                     "DFS": DFSGenerator,
                     "KRUSKAL": KruskalGenerator,
                     "ALDOUS_BRODER": AldousBroderGenerator
-                   }
+}
 
 
 def make_maze(
@@ -29,21 +28,19 @@ def make_maze(
             ) -> Maze | None:
     try:
         maze = gen.creator(
-                            width=config["WIDTH"],
-                            height=config["HEIGHT"],
-                            end=config["EXIT"],
-                            start=config["ENTRY"],
+                            width=config.WIDTH,
+                            height=config.HEIGHT,
+                            end=config.EXIT,
+                            start=config.ENTRY,
                             wcolor=wcolor,
                             fcolor=fcolor,
                             has_42=True
                             )
-        if maze is None:
-            return None
-        elif not config["PERFECT"]:
+        if not config.PERFECT:
             maze.pacman()
         return maze
-    except KeyboardInterrupt as kerror:
-        print(kerror, file=sys.stderr)
+    except KeyboardInterrupt as error:
+        print(error, file=sys.stderr)
         sys.exit(1)
     except Exception as error:
         print(error, file=sys.stderr)
@@ -55,25 +52,24 @@ def main() -> None:
         print("Usage: python a_maze_ing.py config.txt", file=sys.stderr)
         sys.exit(1)
     try:
-        config = build_config_dict(sys.argv[1])
+        config = build_config(sys.argv[1])
     except ValueError as error:
         print(error, file=sys.stderr)
         sys.exit(1)
     except (OSError, UnicodeDecodeError):
         print(f"Error opening {sys.argv[1]}, exiting...", file=sys.stderr)
         sys.exit(1)
-    if "SEED" in config:
-        random.seed(config["SEED"])
-    if "ALGORITHM" in config:
-        gen = MAZE_ALGORITHMS[config["ALGORITHM"]]()
-    else:
-        gen = MAZE_ALGORITHMS["DFS"]()
-    maze = make_maze(config, gen)
-    if maze is None:
-        print("Maze generation failed!", file=sys.stderr)
+    random.seed(config.SEED)
+    gen = MAZE_ALGORITHMS[config.ALGORITHM]()
+    try:
+        maze = make_maze(config, gen)
+    except KeyboardInterrupt as error:
+        print(error, file=sys.stderr)
+    except Exception as error:
+        print(error, file=sys.stderr)
         sys.exit(1)
     try:
-        maze.show("hex", config["OUTPUT_FILE"])
+        maze.show("hex", config.OUTPUT_FILE)
     except (KeyboardInterrupt, EOFError):
         try:
             print("\nexiting", end="")
@@ -93,6 +89,11 @@ def main() -> None:
         print("=== A-Maze-ing ===")
         choice = 0
         while (choice not in range(1, 5)):
+            if config.EXIT == config.ENTRY:
+                print(
+                colorize_string("[WARNING] The ENTRY and the EXIT are in the same place", 255, 0, 0),
+                file=sys.stderr
+                )
             try:
                 choice = int(input(
                     "1. Re-generate a new maze\n"
@@ -116,7 +117,7 @@ def main() -> None:
                     print("Maze generation failed, exiting...",
                           file=sys.stderr)
                     sys.exit(1)
-                maze.show("hex", config["OUTPUT_FILE"])
+                maze.show("hex", config.OUTPUT_FILE)
             case 2:
                 show_path = not show_path
             case 3:
