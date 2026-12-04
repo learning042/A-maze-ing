@@ -1,16 +1,16 @@
 # Maze size
-WIDTH=25
-HEIGHT=20
+WIDTH=17
+HEIGHT=17
 
 # Entry and exit
-ENTRY=19,19
-EXIT=19,19
+ENTRY=0,0
+EXIT=15,15
 
 # Output
 OUTPUT_FILE=maze.txt
 
 # Perfect maze
-PERFECT=True
+PERFECT=False
 # consider 0, 1, yes, no ????????????????????
 
 # Optional

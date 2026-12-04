@@ -1,11 +1,15 @@
 from render import colorize_string
 from maze import COLORS
 import readline  # noqa: F401
-from pydantic import BaseModel, Field, ValidationError, PositiveInt, NonNegativeInt, model_validator, field_validator, ConfigDict
-from typing import Literal, Any
-import sys
-
-
+from pydantic import (
+    BaseModel,
+    PositiveInt,
+    NonNegativeInt,
+    model_validator,
+    field_validator,
+    ConfigDict
+)
+from typing import Literal
 
 
 def is_in_42(
@@ -13,7 +17,7 @@ def is_in_42(
         col: NonNegativeInt,
         height: PositiveInt,
         width: PositiveInt
-    ) -> bool:
+        ) -> bool:
     icon = (
             "#   ###",
             "#     #",
@@ -32,7 +36,7 @@ def is_in_42(
 
 class ConfigModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    WIDTH: PositiveInt 
+    WIDTH: PositiveInt
     HEIGHT: PositiveInt
     ENTRY: tuple[NonNegativeInt, NonNegativeInt]
     EXIT: tuple[NonNegativeInt, NonNegativeInt]
@@ -64,18 +68,17 @@ class ConfigModel(BaseModel):
                 raise ValueError("'EXIT' must not be in the 42 icon")
         return self
 
-                
 
 def is_readable_line(line: str) -> bool:
     line = line.strip()
     is_comment = line.startswith("#")
-    if is_comment or not line: 
+    if is_comment or not line:
         return False
     if (
             line.count("=") != 1
             or line.startswith("=")
             or line.endswith("=")
-        ):
+    ):
         raise ValueError(f"Invalid line in config file: '{line}'")
     return True
 
@@ -91,7 +94,7 @@ def find_duplicate(keys: list[str]) -> str | None:
     return None
 
 
-def check_required_keys(config):
+def check_required_keys(config_dict: dict[str, str]) -> None:
     REQUIRED_KEYS = (
             "WIDTH",
             "HEIGHT",
@@ -99,13 +102,13 @@ def check_required_keys(config):
             "EXIT",
             "OUTPUT_FILE",
             "PERFECT"
-    ) 
-    missing = tuple(key for key in REQUIRED_KEYS if key not in config)
+    )
+    missing = tuple(key for key in REQUIRED_KEYS if key not in config_dict)
     if missing:
         raise ValueError(f"Missing {', '.join(missing)} in config file")
-        
 
-def build_config_dict(config_file: str) -> dict[str, str]: 
+
+def build_config_dict(config_file: str) -> dict[str, str]:
     with open(config_file, "r") as file:
         pairs = [
                     line.split("=")

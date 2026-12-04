@@ -1,6 +1,6 @@
 from cell import Cell
 from tuple_op import sum_tuples, subtract_tuples
-from typing import IO
+from typing import Generator, IO, TextIO
 import random
 import sys
 import time
@@ -84,9 +84,15 @@ class Maze:
 
         from solve_maze import solve_maze, get_path
         mode = "a" if append else "w"
-        context: IO[str] | nullcontext = nullcontext(sys.stdout)
+        context: IO[str] | nullcontext[TextIO] = nullcontext(sys.stdout)
         if filename != "sys.stdout":
-            context = open(filename, mode)
+            try:
+                context = open(filename, mode)
+            except OSError as e:
+                print(e, file=sys.stderr)
+                print(f"Error creating {filename}, exiting...",
+                      file=sys.stderr)
+                sys.exit(1)
         with context as f:
             if clear:
                 f.seek(0)
@@ -261,8 +267,8 @@ class Maze:
             for cell in row:
                 cell.in_path = False
 
-    def pacman(self) -> None:
-        def fill_horizontal_hole(maze: Maze) -> None:
+    def pacman(self, pacman_animation: bool = True) -> None:
+        def fill_horizontal_holes(maze: Maze) -> Generator[None, None, None]:
             for i in range(maze.height):
                 for j in range(maze.width):
                     hor = 0
@@ -281,8 +287,9 @@ class Maze:
                             maze.edit_wall(maze.get_cell(i, j + k),
                                            maze.get_cell(i + 1, j + k),
                                            True)
+                            yield
 
-        def fill_vertical_hole(maze: Maze) -> None:
+        def fill_vertical_holes(maze: Maze) -> Generator[None, None, None]:
             for j in range(maze.width):
                 for i in range(maze.height):
                     ver = 0
@@ -299,8 +306,13 @@ class Maze:
                             self.edit_wall(maze.get_cell(i + k, j),
                                            maze.get_cell(i + k, j + 1),
                                            True)
+                            yield
 
         grid = self.grid
+        frame_duration = 0.1
+        wcolor = self.wcolor
+        fcolor = self.fcolor
+
         for row in grid:
             for curr_cell in row:
                 if curr_cell.is_deadend() and not curr_cell.is_42:
@@ -308,12 +320,24 @@ class Maze:
                         neighbors = self.get_deadend_pos(curr_cell)
                         next_cell = random.choice(neighbors)
                         self.edit_wall(curr_cell, next_cell, False)
+                        if pacman_animation:
+                            view = self.get_graphical_view()
+                            print("\033[H" + render_maze(view, wcolor, fcolor))
+                            time.sleep(frame_duration)
                     except IndexError:
                         continue
                     except StopIteration:
                         continue
-        fill_horizontal_hole(self)
-        fill_vertical_hole(self)
+        for _ in fill_horizontal_holes(self):
+            if pacman_animation:
+                view = self.get_graphical_view()
+                print("\033[H" + render_maze(view, wcolor, fcolor))
+                time.sleep(frame_duration)
+        for _ in fill_vertical_holes(self):
+            if pacman_animation:
+                view = self.get_graphical_view()
+                print("\033[H" + render_maze(view, wcolor, fcolor))
+                time.sleep(frame_duration)
 
     def get_deadend_pos(self, cell: Cell) -> list[Cell]:
         position = cell.position()

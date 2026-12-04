@@ -8,7 +8,7 @@ PKG_MANAGER ?= uv
 
 PYTHON ?= python3.10
 
-VENV_NAME ?= venv
+VENV_NAME ?= .venv
 
 CONFIG_FILE ?= config.txt
 
@@ -56,11 +56,11 @@ clean:
 	find . -name ".mypy_cache" -exec rm -rf {} +
 
 lint:
-	@$(RUN) flake8 --extend-exclude=$(EXCLUDES) .
-	@$(RUN) mypy . $(MYPY_FLAGS) --exclude $(MYPY_EXCLUDES)
+	@$(RUN) flake8 --extend-exclude=$(EXCLUDES) . ; \
+	$(RUN) mypy . $(MYPY_FLAGS) --exclude $(MYPY_EXCLUDES)
 
 lint-strict:
-	@$(RUN) flake8 --extend-exclude=$(EXCLUDES) .
-	@$(RUN) mypy . $(MYPY_STRICT) --exclude $(MYPY_EXCLUDES) 
+	@$(RUN) flake8 --extend-exclude=$(EXCLUDES) . ; \
+	$(RUN) mypy . $(MYPY_STRICT) --exclude $(MYPY_EXCLUDES)
 
 .PHONY: install run debug venv clean lint lint-strict

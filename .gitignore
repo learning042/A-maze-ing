@@ -3,5 +3,5 @@ __pycache__
 .mypy_cache
 *.txt
 !config.txt
-venv
+*venv
 *.lock

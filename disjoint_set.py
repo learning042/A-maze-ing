@@ -2,7 +2,7 @@ from typing import Any
 
 
 class DisjointSet:
-    def __init__(self, list: list) -> None:
+    def __init__(self, list: list[Any]) -> None:
         self.parents = {x: x for x in list}
 
     def find(self, x: Any) -> Any:

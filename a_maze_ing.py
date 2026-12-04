@@ -5,7 +5,7 @@ from maze_gen import (MazeGenerator,
                       )
 from maze import Maze, COLORS
 from render import render_maze, colorize_string
-from parsing import build_config, choose_colors
+from parsing import ConfigModel, build_config, choose_colors
 import os
 import random
 import subprocess
@@ -13,7 +13,10 @@ import sys
 import time
 import readline  # noqa: F401
 
-MAZE_ALGORITHMS = {
+MAZE_ALGORITHMS: dict[str,
+                      type[DFSGenerator] |
+                      type[KruskalGenerator] |
+                      type[AldousBroderGenerator]] = {
                     "DFS": DFSGenerator,
                     "KRUSKAL": KruskalGenerator,
                     "ALDOUS_BRODER": AldousBroderGenerator
@@ -21,7 +24,7 @@ MAZE_ALGORITHMS = {
 
 
 def make_maze(
-            config: dict[str, str | bool | int | tuple[int, int]],
+            config: ConfigModel,
             gen: MazeGenerator,
             wcolor: tuple[int, int, int] = COLORS["yellow"],
             fcolor: tuple[int, int, int] = COLORS["blue"]
@@ -36,7 +39,7 @@ def make_maze(
                             fcolor=fcolor,
                             has_42=True
                             )
-        if not config.PERFECT:
+        if maze is not None and not config.PERFECT:
             maze.pacman()
         return maze
     except KeyboardInterrupt as error:
@@ -63,10 +66,10 @@ def main() -> None:
     gen = MAZE_ALGORITHMS[config.ALGORITHM]()
     try:
         maze = make_maze(config, gen)
-    except KeyboardInterrupt as error:
+    except (KeyboardInterrupt, Exception) as error:
         print(error, file=sys.stderr)
-    except Exception as error:
-        print(error, file=sys.stderr)
+        sys.exit(1)
+    if maze is None:
         sys.exit(1)
     try:
         maze.show("hex", config.OUTPUT_FILE)
@@ -91,8 +94,10 @@ def main() -> None:
         while (choice not in range(1, 5)):
             if config.EXIT == config.ENTRY:
                 print(
-                colorize_string("[WARNING] The ENTRY and the EXIT are in the same place", 255, 0, 0),
-                file=sys.stderr
+                    colorize_string(
+                     "[WARNING] The ENTRY and the EXIT are in the same place",
+                     255, 0, 0),
+                    file=sys.stderr
                 )
             try:
                 choice = int(input(
