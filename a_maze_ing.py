@@ -37,10 +37,10 @@ def make_maze_from_config(
                             start=config.ENTRY,
                             wcolor=wcolor,
                             fcolor=fcolor,
-                            has_42=True
+                            has_42=config.HAS_42,
+                            frame_duration=config.FRAME_DURATION,
+                            is_perfect=config.PERFECT
                             )
-        if maze is not None and not config.PERFECT:
-            maze.pacman()
         return maze
     except KeyboardInterrupt as error:
         print(error, file=sys.stderr)
@@ -69,7 +69,7 @@ def main() -> None:
         sys.exit(1)
     try:
         maze.show("hex", config.OUTPUT_FILE, solving_animation=True)
-    except (KeyboardInterrupt, EOFError):
+    except KeyboardInterrupt:
         try:
             print("\nexiting", end="")
             for _ in range(3):
@@ -131,9 +131,13 @@ def main() -> None:
                     pass
                 except KeyError as error:
                     print(f"Invalid key: {error}", file=sys.stderr)
-                except (ValueError, IndexError) as error:
-                    print(error, "\ngoing back to menu.", file=sys.stderr)
-                    time.sleep(3)
+                except (ValueError, IndexError):
+                    print("Invalid option\nGoing back to menu...",
+                          file=sys.stderr)
+                    try:
+                        time.sleep(3)
+                    except KeyboardInterrupt:
+                        pass
             case 4:
                 print("Exiting...")
                 done = True

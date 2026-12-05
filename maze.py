@@ -109,7 +109,10 @@ class Maze:
                 if solving_animation:
                     view = self.get_graphical_view()
                     print("\033[H" + render_maze(view, wcolor, fcolor))
-                    time.sleep(self.frame_duration)
+                    try:
+                        time.sleep(self.frame_duration)
+                    except KeyboardInterrupt:
+                        pass
             print("\033[?25h\n")
             print(get_path(self), file=f)
             self.turn_all_cells_unvisited()
@@ -259,6 +262,7 @@ class Maze:
                 cell.visited = False
 
     def reset_path(self) -> None:
+        """Removes the stored path in the maze."""
         for row in self.grid:
             for cell in row:
                 cell.in_path = False
@@ -319,20 +323,24 @@ class Maze:
                             view = self.get_graphical_view()
                             print("\033[H" + render_maze(view, wcolor, fcolor))
                             time.sleep(self.frame_duration)
-                    except IndexError:
-                        continue
-                    except StopIteration:
+                    except (IndexError, StopIteration, KeyboardInterrupt):
                         continue
         for _ in fill_horizontal_holes(self):
             if pacman_animation:
                 view = self.get_graphical_view()
                 print("\033[H" + render_maze(view, wcolor, fcolor))
-                time.sleep(self.frame_duration)
+                try:
+                    time.sleep(self.frame_duration)
+                except KeyboardInterrupt:
+                    pass
         for _ in fill_vertical_holes(self):
             if pacman_animation:
                 view = self.get_graphical_view()
                 print("\033[H" + render_maze(view, wcolor, fcolor))
-                time.sleep(self.frame_duration)
+                try:
+                    time.sleep(self.frame_duration)
+                except KeyboardInterrupt:
+                    pass
 
     def get_deadend_pos(self, cell: Cell) -> list[Cell]:
         position = cell.position()

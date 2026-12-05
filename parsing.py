@@ -5,6 +5,7 @@ from pydantic import (
     BaseModel,
     PositiveInt,
     NonNegativeInt,
+    PositiveFloat,
     model_validator,
     field_validator,
     ConfigDict
@@ -41,10 +42,11 @@ class ConfigModel(BaseModel):
     ENTRY: tuple[NonNegativeInt, NonNegativeInt]
     EXIT: tuple[NonNegativeInt, NonNegativeInt]
     OUTPUT_FILE: str
-    PERFECT: bool = False
+    PERFECT: bool
     SEED: int = 42
     ALGORITHM: Literal["DFS", "KRUSKAL", "ALDOUS_BRODER"] = "DFS"
     HAS_42: bool = True
+    FRAME_DURATION: PositiveFloat = 0.01
 
     @field_validator("ENTRY", "EXIT", mode="before")
     @classmethod
@@ -61,6 +63,8 @@ class ConfigModel(BaseModel):
 
     @model_validator(mode="after")
     def check_entry_exit(self) -> "ConfigModel":
+        if self.WIDTH < 9 or self.HEIGHT < 6:
+            self.HAS_42 = False
         if self.HAS_42:
             if is_in_42(*self.ENTRY, self.HEIGHT, self.WIDTH):
                 raise ValueError("'ENTRY' must not be in the 42 icon")
@@ -162,9 +166,3 @@ def choose_colors() -> tuple[str, str]:
     ]
 
     return (color_wall, color_floor)
-
-
-if __name__ == "__main__":
-    config = build_config("config.txt")
-    for attr in config.__dict__:
-        print(getattr(config, attr))

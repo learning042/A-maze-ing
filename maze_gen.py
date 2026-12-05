@@ -28,7 +28,8 @@ class MazeGenerator(ABC):
                 wcolor: tuple[int, int, int] = COLORS["yellow"],
                 fcolor: tuple[int, int, int] = COLORS["blue"],
                 has_42: bool = True,
-                frame_duration: float = 0.001
+                frame_duration: float = 0.001,
+                is_perfect: bool = True
                 ) -> Maze | None:
         if width == 0 and height == 0:
             return None
@@ -37,7 +38,10 @@ class MazeGenerator(ABC):
             has_42 = False
             print("Maze dimensions too small for 42 pattern", file=sys.stderr)
             print("Continuing without 42 pattern...", file=sys.stderr)
-            time.sleep(1.5)
+            try:
+                time.sleep(1.5)
+            except KeyboardInterrupt:
+                pass
         if has_42:
             maze.add_42icon()
         if maze.get_cell(*start).is_42:
@@ -52,7 +56,13 @@ class MazeGenerator(ABC):
             # Moves the cursor to row n, column m. The values are 1-based, and
             # default to 1 (top left corner) if omitted.
             print("\033[H" + render_maze(frame, wcolor, fcolor))
-            time.sleep(snapshot.frame_duration)
+            try:
+                time.sleep(snapshot.frame_duration)
+            except KeyboardInterrupt:
+                print("\033[?25h\n")
+                return
+        if maze is not None and not is_perfect:
+            maze.pacman()
         # Shows the cursor
         print("\033[?25h\n")
         subprocess.run(["cls" if os.name == "nt" else "clear"])
@@ -75,7 +85,7 @@ class DFSGenerator(MazeGenerator):
                 next.mark_visited()
                 maze.edit_wall(current, next, False)
                 stack.append(next)
-            yield maze
+                yield maze
         return maze
 
 

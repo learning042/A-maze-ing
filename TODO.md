@@ -1,7 +1,7 @@
 1. [ ] Docstrings - Ver PEP 257
 2. [ ] Exception handling
-3. [ ] Flake8 e mypy
-4. [ ] Manual frame duration
+3. [x] Flake8 e mypy
+4. [x] Manual frame duration
 5. [x] Se tamanho for pequeno, nao fazer 42
 6. [ ] Por cores para o 42
 7. [ ] Maze Generator ser um módulo standalone com documentacao

@@ -1,10 +1,10 @@
 # Maze size
-WIDTH=17
-HEIGHT=17
+WIDTH=20
+HEIGHT=20
 
 # Entry and exit
 ENTRY=0,0
-EXIT=15,15
+EXIT=0,0
 
 # Output
 OUTPUT_FILE=maze.txt
@@ -13,8 +13,11 @@ OUTPUT_FILE=maze.txt
 PERFECT=False
 # consider 0, 1, yes, no ????????????????????
 
-# Optional
+# Optional seed
 # SEED=42
 
-# Algorithm
+# Optional algorithm
 ALGORITHM=DFS
+
+# Optional frame duration
+# FRAME_DURATION=0.1
