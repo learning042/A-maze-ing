@@ -7,11 +7,6 @@ import time
 from contextlib import nullcontext
 from render import render_maze
 
-RESET = "\033[0m"
-WALL_COLOR = "\033[38;2;200;200;220m"   # cinza claro / lavanda
-START_COLOR = "\033[48;2;170;80;220m"   # roxo (fundo)
-END_COLOR = "\033[48;2;220;60;90m"      # vermelho/rosa (fundo)
-
 
 NORTH = (-1, 0)
 EAST = (0, 1)
@@ -50,7 +45,8 @@ class Maze:
                  end: tuple[int, int],
                  start: tuple[int, int] = (0, 0),
                  wcolor: tuple[int, int, int] = COLORS["yellow"],
-                 fcolor: tuple[int, int, int] = COLORS["blue"]
+                 fcolor: tuple[int, int, int] = COLORS["blue"],
+                 frame_duration: float = 0.001
                  ) -> None:
         """
         Instantiate a new maze.
@@ -67,10 +63,11 @@ class Maze:
                      [Cell(row, col) for col in range(width)]
                      for row in range(height)
                      ]
+        self.end = end
         self.start = start
         self.wcolor = wcolor
         self.fcolor = fcolor
-        self.end = end
+        self.frame_duration = frame_duration
         self.mark_visited(*self.start)
 
     def show(
@@ -79,7 +76,7 @@ class Maze:
         filename: str = "sys.stdout",
         clear: bool = False,
         append: bool = False,
-        solving_animation: bool = True
+        solving_animation: bool = False
      ) -> None:
 
         from solve_maze import solve_maze, get_path
@@ -106,14 +103,13 @@ class Maze:
                 print(file=f)
             print(f"\n{self.start[0]},{self.start[1]}", file=f)
             print(f"{self.end[0]},{self.end[1]}", file=f)
-            frame_duration = 0.02
             wcolor = self.wcolor
             fcolor = self.fcolor
             for _ in solve_maze(self):
                 if solving_animation:
                     view = self.get_graphical_view()
                     print("\033[H" + render_maze(view, wcolor, fcolor))
-                    time.sleep(frame_duration)
+                    time.sleep(self.frame_duration)
             print("\033[?25h\n")
             print(get_path(self), file=f)
             self.turn_all_cells_unvisited()
@@ -125,7 +121,7 @@ class Maze:
     def return_available_neighbors(self, cell: Cell) -> list[Cell]:
         """
         Return the available (not visited and possible to visit)
-        cells around the cursor.
+        cells around the given cell.
         """
         position = cell.position()
         not_visited: list[Cell] = []
@@ -309,7 +305,6 @@ class Maze:
                             yield
 
         grid = self.grid
-        frame_duration = 0.1
         wcolor = self.wcolor
         fcolor = self.fcolor
 
@@ -323,7 +318,7 @@ class Maze:
                         if pacman_animation:
                             view = self.get_graphical_view()
                             print("\033[H" + render_maze(view, wcolor, fcolor))
-                            time.sleep(frame_duration)
+                            time.sleep(self.frame_duration)
                     except IndexError:
                         continue
                     except StopIteration:
@@ -332,12 +327,12 @@ class Maze:
             if pacman_animation:
                 view = self.get_graphical_view()
                 print("\033[H" + render_maze(view, wcolor, fcolor))
-                time.sleep(frame_duration)
+                time.sleep(self.frame_duration)
         for _ in fill_vertical_holes(self):
             if pacman_animation:
                 view = self.get_graphical_view()
                 print("\033[H" + render_maze(view, wcolor, fcolor))
-                time.sleep(frame_duration)
+                time.sleep(self.frame_duration)
 
     def get_deadend_pos(self, cell: Cell) -> list[Cell]:
         position = cell.position()

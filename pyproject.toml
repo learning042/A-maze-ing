@@ -5,7 +5,7 @@ description = ""
 authors = [
     {name = "learning042",email = "individualthinking1403@gmail.com"}
 ]
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.10,<3.11"
 dependencies = [
 	"mypy",
 	"flake8",

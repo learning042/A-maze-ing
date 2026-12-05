@@ -32,7 +32,7 @@ class MazeGenerator(ABC):
                 ) -> Maze | None:
         if width == 0 and height == 0:
             return None
-        maze = Maze(width, height, end, start, wcolor, fcolor)
+        maze = Maze(width, height, end, start, wcolor, fcolor, frame_duration)
         if width < 9 or height < 6:
             has_42 = False
             print("Maze dimensions too small for 42 pattern", file=sys.stderr)
@@ -52,7 +52,7 @@ class MazeGenerator(ABC):
             # Moves the cursor to row n, column m. The values are 1-based, and
             # default to 1 (top left corner) if omitted.
             print("\033[H" + render_maze(frame, wcolor, fcolor))
-            time.sleep(frame_duration)
+            time.sleep(snapshot.frame_duration)
         # Shows the cursor
         print("\033[?25h\n")
         subprocess.run(["cls" if os.name == "nt" else "clear"])

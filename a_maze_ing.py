@@ -23,7 +23,7 @@ MAZE_ALGORITHMS: dict[str,
 }
 
 
-def make_maze(
+def make_maze_from_config(
             config: ConfigModel,
             gen: MazeGenerator,
             wcolor: tuple[int, int, int] = COLORS["yellow"],
@@ -64,15 +64,11 @@ def main() -> None:
         sys.exit(1)
     random.seed(config.SEED)
     gen = MAZE_ALGORITHMS[config.ALGORITHM]()
-    try:
-        maze = make_maze(config, gen)
-    except (KeyboardInterrupt, Exception) as error:
-        print(error, file=sys.stderr)
-        sys.exit(1)
+    maze = make_maze_from_config(config, gen)
     if maze is None:
         sys.exit(1)
     try:
-        maze.show("hex", config.OUTPUT_FILE)
+        maze.show("hex", config.OUTPUT_FILE, solving_animation=True)
     except (KeyboardInterrupt, EOFError):
         try:
             print("\nexiting", end="")
@@ -117,7 +113,8 @@ def main() -> None:
                 print("\033[0J")
         match choice:
             case 1:
-                maze = make_maze(config, gen, maze.wcolor, maze.fcolor)
+                maze = make_maze_from_config(
+                    config, gen, maze.wcolor, maze.fcolor)
                 if maze is None:
                     print("Maze generation failed, exiting...",
                           file=sys.stderr)
