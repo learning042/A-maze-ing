@@ -5,6 +5,7 @@ def colorize_string(
         blue: int,
         is_background: bool = False
         ) -> str:
+    """Change the color of the text"""
     red = red % 256
     green = green % 256
     blue = blue % 256
@@ -20,6 +21,7 @@ def render_maze(
         rgb_floor: tuple[int, int, int],
         show_path: bool = True
         ) -> str:
+    """Change the color of wall, floor and 42 icon"""
     result = ""
     red_wall, green_wall, blue_wall = rgb_wall
     red_floor, green_floor, blue_floor = rgb_floor

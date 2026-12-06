@@ -3,7 +3,7 @@ from maze_gen import (MazeGenerator,
                       KruskalGenerator,
                       AldousBroderGenerator
                       )
-from maze import Maze, COLORS
+from maze import Maze
 from render import render_maze, colorize_string
 from parsing import ConfigModel, build_config, choose_colors
 import os
@@ -12,6 +12,7 @@ import subprocess
 import sys
 import time
 import readline  # noqa: F401
+from constants import COLORS
 
 MAZE_ALGORITHMS: dict[str,
                       type[DFSGenerator] |
@@ -44,11 +45,22 @@ def make_maze_from_config(
         return maze
     except KeyboardInterrupt as error:
         print(error, file=sys.stderr)
-        sys.exit(1)
+        _exiting(1)
     except Exception as error:
         print(error, file=sys.stderr)
-        sys.exit(1)
+        _exiting(1)
 
+
+def _exiting(status: int, sleep_time: float = 1):
+    try:
+        print("\nexiting", end="")
+        for _ in range(3):
+            print(".", end="", flush=True)
+            time.sleep(sleep_time)
+        print()
+    finally:
+        sys.exit(1)
+ 
 
 def main() -> None:
     if len(sys.argv) != 2:
@@ -70,15 +82,7 @@ def main() -> None:
     try:
         maze.show("hex", config.OUTPUT_FILE, solving_animation=True)
     except KeyboardInterrupt:
-        try:
-            print("\nexiting", end="")
-            for _ in range(3):
-                print(".", end="", flush=True)
-                time.sleep(1)
-            print()
-            sys.exit(1)
-        except KeyboardInterrupt:
-            sys.exit(1)
+        _exiting(1)
     done = False
     show_path = True
     while not done:
@@ -139,7 +143,7 @@ def main() -> None:
                     except KeyboardInterrupt:
                         pass
             case 4:
-                print("Exiting...")
+                print("\nexiting...")
                 done = True
             case _:
                 print("Invalid choice. Try again...", file=sys.stderr)

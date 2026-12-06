@@ -9,3 +9,4 @@
 9. [ ] Fazer README
 10. [ ] Ver live coding
 11. [ ] Fazer classe para config
+12. [ ] Mudar find do disjoint para ser iterativo

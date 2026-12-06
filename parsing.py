@@ -1,5 +1,4 @@
 from render import colorize_string
-from maze import COLORS
 import readline  # noqa: F401
 from pydantic import (
     BaseModel,
@@ -11,7 +10,17 @@ from pydantic import (
     ConfigDict
 )
 from typing import Literal
+from constants import COLORS, ICON_42
 
+
+def icon_42_origin(
+        height: PositiveInt,
+        width: PositiveInt
+        ) -> tuple[int, int]:
+    """Return the position (row, column) of the top left corner of the 42 icon"""
+    return ((height - len(ICON_42)) // 2, (width - len(ICON_42[0])) // 2)
+
+    
 
 def is_in_42(
         row: NonNegativeInt,
@@ -19,18 +28,12 @@ def is_in_42(
         height: PositiveInt,
         width: PositiveInt
         ) -> bool:
-    icon = (
-            "#   ###",
-            "#     #",
-            "### ###",
-            "  # #  ",
-            "  # ###",
-    )
-    row_icon = row - (height - len(icon)) // 2
-    col_icon = col - (width - len(icon[0])) // 2
+    row_origin, col_origin = icon_42_origin(height, width)
+    row_icon = row - row_origin
+    col_icon = col - col_origin
     return (
-            0 <= row_icon < len(icon)
-            and 0 <= col_icon < len(icon[0])
+            0 <= row_icon < len(ICON_42)
+            and 0 <= col_icon < len(ICON_42[0])
             and icon[row_icon][col_icon] == "#"
     )
 

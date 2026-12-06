@@ -1,10 +1,11 @@
-from maze import Maze, NORTH, EAST, SOUTH, WEST, COLORS
+from maze import Maze
 from abc import ABC, abstractmethod
 from collections.abc import Generator
 from cell import Cell
 from disjoint_set import DisjointSet
 from tuple_op import sum_tuples
 from render import render_maze
+from constants import NORTH, EAST, SOUTH, WEST, COLORS
 
 import random
 import time
@@ -14,6 +15,7 @@ import sys
 
 
 class MazeGenerator(ABC):
+    # que tal deixar generators sendo protect? o usuario nao deveria usar isso normalmente
     @abstractmethod
     def generator(self,
                   maze: Maze,
@@ -31,8 +33,12 @@ class MazeGenerator(ABC):
                 frame_duration: float = 0.001,
                 is_perfect: bool = True
                 ) -> Maze | None:
-        if width == 0 and height == 0:
+        if width <= 0 and height <= 0:
             return None
+        # Para mim, ambos sendo 0 seria ok mas se for um sendo nao nulo
+        # e outro sendo nao nulo, ai seria erro, oq acha???
+        # Precisamos testar aqui casos absurdos tipo o user usar o end nao sendo uma tupla ?
+        # Se sim ? deveriamos usar pydantic aqui e mudar essa classe, nao?
         maze = Maze(width, height, end, start, wcolor, fcolor, frame_duration)
         if width < 9 or height < 6:
             has_42 = False
@@ -81,10 +87,10 @@ class DFSGenerator(MazeGenerator):
             if not neighbors:
                 stack.pop()
             else:
-                next = random.choice(neighbors)
-                next.mark_visited()
-                maze.edit_wall(current, next, False)
-                stack.append(next)
+                next_cell = random.choice(neighbors)
+                next_cell.mark_visited()
+                maze.edit_wall(current, next_cell, False)
+                stack.append(next_cell)
                 yield maze
         return maze
 
@@ -105,15 +111,19 @@ class KruskalGenerator(MazeGenerator):
                 yield maze
         return maze
 
-
+# Aparentemente da para deixar melhor esse algoritmo
 class AldousBroderGenerator(MazeGenerator):
+    """Generate a maze with the Aldous-Broder random walk."""
     def generator(self,
-                  maze: Maze) -> Generator[Maze, None, Maze]:
+                  maze: Maze
+                  ) -> Generator[Maze, None, Maze]:
+        """Walk randomly, opening a wall whenever an unvisited cell is hit."""
         maze.turn_all_cells_unvisited()
         curr = maze.get_cell(*maze.start)
         curr.mark_visited()
-        while any(not cell.visited and not cell.is_42
-                  for row in maze.grid for cell in row):
+        remaining = sum(not cell.visited and not cell.is_42
+                        for row in maze.grid for cell in row)
+        while remaining:
             position = curr.position()
             neighbors: list[Cell] = []
             for direction in (NORTH, EAST, SOUTH, WEST):
@@ -126,10 +136,11 @@ class AldousBroderGenerator(MazeGenerator):
                     continue
                 if not cell.is_42:
                     neighbors.append(cell)
-            next = random.choice(neighbors)
-            if not next.visited:
-                maze.edit_wall(curr, next, False)
-                next.mark_visited()
-            curr = next
-            yield maze
+            next_cell = random.choice(neighbors)
+            if not next_cell.visited:
+                maze.edit_wall(curr, next_cell, False)
+                next_cell.mark_visited()
+                remaining -= 1
+                yield maze
+            curr = next_cell
         return maze

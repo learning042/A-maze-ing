@@ -6,35 +6,8 @@ import sys
 import time
 from contextlib import nullcontext
 from render import render_maze
-
-
-NORTH = (-1, 0)
-EAST = (0, 1)
-SOUTH = (1, 0)
-WEST = (0, -1)
-
-DIRECTIONS = {
-        "north": NORTH,
-        "east": EAST,
-        "south": SOUTH,
-        "west": WEST
-}
-
-
-COLORS = {
-    "white":     (236, 240, 241),
-    "red":       (231, 76, 60),
-    "green":     (46, 204, 113),
-    "blue":      (52, 152, 219),
-    "yellow":    (241, 196, 15),
-    "orange":    (230, 126, 34),
-    "purple":    (155, 89, 182),
-    "cyan":      (26, 180, 180),
-    "pink":      (253, 121, 168),
-    "gray":      (127, 140, 141),
-    "dark_gray": (52, 73, 94),
-    "black":     (20, 20, 24),
-}
+from parsing import icon_42_origin
+from constants import NORTH, EAST, SOUTH, WEST, DIRECTIONS, COLORS, ICON_42
 
 
 class Maze:
@@ -54,8 +27,14 @@ class Maze:
         Args:
             width : width of the maze in cell-side unit
             height : height of the maze int cell-side unit
+            end: where finishes solving the maze
+            start: where start solving the maze
             grid : list of lists where each list has a cell object for each
                         line of the maze
+            wcolor: Wall color
+            fcolor: floor color
+            frame_duration: Duration of each frame when doing any change on the maze.
+
         """
         self.width = width
         self.height = height
@@ -118,6 +97,7 @@ class Maze:
             self.turn_all_cells_unvisited()
 
     def mark_visited(self, row: int, column: int) -> None:
+        """Mark a cell in a certain row and column as visited"""
         cell = self.grid[row][column]
         cell.mark_visited()
 
@@ -161,9 +141,11 @@ class Maze:
         return not_visited
 
     def get_cell(self, row: int, column: int) -> Cell:
+        """Return a cell in a specific row and column"""
         return self.grid[row][column]
 
     def edit_wall(self, curr_cell: Cell, next_cell: Cell, state: bool) -> None:
+        """Edit the wall,i.e., break or build it"""
         curr_pos = curr_cell.position()
         next_pos = next_cell.position()
         curr_cell.edit_wall_from_cell(
@@ -243,20 +225,19 @@ class Maze:
         return maze_representation
 
     def add_42icon(self) -> None:
-        icon = [
-                "#   ###",
-                "#     #",
-                "### ###",
-                "  # #  ",
-                "  # ###",
-                ]
-        for row in range(5):
-            for column in range(7):
-                if icon[row][column] == "#":
-                    self.get_cell(row + self.height // 2 - 2,
-                                  column + self.width // 2 - 3).is_42 = True
+        row_origin, col_origin = icon_42_origin(self.height, self.width)
+        icon_width = len(ICON_42[0])
+        icon_height = len(ICON_42)
+        for row in range(icon_height):
+            for column in range(icon_width):
+                if ICON_42[row][column] == "#":
+                    self.get_cell(
+                            row + row_origin,
+                            column + col_origin
+                    ).is_42 = True
 
     def turn_all_cells_unvisited(self) -> None:
+        """Mark all the cells of the maze as unvisited"""
         for row in self.grid:
             for cell in row:
                 cell.visited = False
@@ -267,6 +248,7 @@ class Maze:
             for cell in row:
                 cell.in_path = False
 
+    #falar sobre isso
     def pacman(self, pacman_animation: bool = True) -> None:
         def fill_horizontal_holes(maze: Maze) -> Generator[None, None, None]:
             for i in range(maze.height):
@@ -342,6 +324,7 @@ class Maze:
                 except KeyboardInterrupt:
                     pass
 
+    # dava para usar logo o metodo is_deadend
     def get_deadend_pos(self, cell: Cell) -> list[Cell]:
         position = cell.position()
         deadends: list[Cell] = []
@@ -358,6 +341,7 @@ class Maze:
         return deadends
 
     def get_walls(self) -> list[list[Cell]]:
+        """Return a list of walls, i.e. a list of a list of ceil and its neighbour"""
         walls: list[list[Cell]] = []
         for row in self.grid:
             for cell in row:

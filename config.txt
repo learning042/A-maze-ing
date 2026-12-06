@@ -4,7 +4,7 @@ HEIGHT=20
 
 # Entry and exit
 ENTRY=0,0
-EXIT=0,0
+EXIT=19,19
 
 # Output
 OUTPUT_FILE=maze.txt
@@ -17,7 +17,7 @@ PERFECT=False
 # SEED=42
 
 # Optional algorithm
-ALGORITHM=DFS
+ALGORITHM=ALDOUS_BRODER
 
 # Optional frame duration
 # FRAME_DURATION=0.1
