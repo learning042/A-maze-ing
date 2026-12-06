@@ -9,7 +9,7 @@ from pydantic import (
     field_validator,
     ConfigDict
 )
-from typing import Literal
+from typing import Literal, Optional
 from constants import COLORS, ICON_42
 
 
@@ -17,10 +17,10 @@ def icon_42_origin(
         height: PositiveInt,
         width: PositiveInt
         ) -> tuple[int, int]:
-    """Return the position (row, column) of the top left corner of the 42 icon"""
+    """Return the position (row, column) of the top left corner of the 42 icon
+    """
     return ((height - len(ICON_42)) // 2, (width - len(ICON_42[0])) // 2)
 
-    
 
 def is_in_42(
         row: NonNegativeInt,
@@ -34,7 +34,7 @@ def is_in_42(
     return (
             0 <= row_icon < len(ICON_42)
             and 0 <= col_icon < len(ICON_42[0])
-            and icon[row_icon][col_icon] == "#"
+            and ICON_42[row_icon][col_icon] == "#"
     )
 
 
@@ -46,7 +46,7 @@ class ConfigModel(BaseModel):
     EXIT: tuple[NonNegativeInt, NonNegativeInt]
     OUTPUT_FILE: str
     PERFECT: bool
-    SEED: int = 42
+    SEED: Optional[int] = None
     ALGORITHM: Literal["DFS", "KRUSKAL", "ALDOUS_BRODER"] = "DFS"
     HAS_42: bool = True
     FRAME_DURATION: PositiveFloat = 0.01

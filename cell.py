@@ -1,5 +1,6 @@
 from constants import DIRECTIONS
 
+
 class Cell:
     """Define a 2D maze cell with its position and which walls are closed.
 
@@ -31,7 +32,8 @@ class Cell:
         return (self.row, self.col)
 
     def hex(self) -> str:
-        """Return the hex digit that encodes the closed walls.
+        """
+        Return the hex digit that encodes the closed walls.
 
         Bits: north = 1, east = 2, south = 4, west = 8.
         """

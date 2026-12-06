@@ -7,7 +7,6 @@ from maze import Maze
 from render import render_maze, colorize_string
 from parsing import ConfigModel, build_config, choose_colors
 import os
-import random
 import subprocess
 import sys
 import time
@@ -40,27 +39,31 @@ def make_maze_from_config(
                             fcolor=fcolor,
                             has_42=config.HAS_42,
                             frame_duration=config.FRAME_DURATION,
-                            is_perfect=config.PERFECT
+                            is_perfect=config.PERFECT,
+                            seed=config.SEED
                             )
         return maze
-    except KeyboardInterrupt as error:
-        print(error, file=sys.stderr)
+    except KeyboardInterrupt:
+        print("\nCanceled maze creation", file=sys.stderr)
         _exiting(1)
     except Exception as error:
         print(error, file=sys.stderr)
         _exiting(1)
+    return None
 
 
-def _exiting(status: int, sleep_time: float = 1):
+def _exiting(status: int, sleep_time: float = 1) -> None:
     try:
-        print("\nexiting", end="")
+        print("\nExiting", end="")
         for _ in range(3):
             print(".", end="", flush=True)
             time.sleep(sleep_time)
         print()
     finally:
-        sys.exit(1)
- 
+        subprocess.run(["cls" if os.name == "nt" else "clear"])
+        print("\033[?25h\n")
+        sys.exit(status)
+
 
 def main() -> None:
     if len(sys.argv) != 2:
@@ -74,7 +77,6 @@ def main() -> None:
     except (OSError, UnicodeDecodeError):
         print(f"Error opening {sys.argv[1]}, exiting...", file=sys.stderr)
         sys.exit(1)
-    random.seed(config.SEED)
     gen = MAZE_ALGORITHMS[config.ALGORITHM]()
     maze = make_maze_from_config(config, gen)
     if maze is None:
@@ -123,7 +125,11 @@ def main() -> None:
                     print("Maze generation failed, exiting...",
                           file=sys.stderr)
                     sys.exit(1)
-                maze.show("hex", config.OUTPUT_FILE)
+                try:
+                    maze.show("hex", config.OUTPUT_FILE,
+                              solving_animation=True)
+                except KeyboardInterrupt:
+                    _exiting(1)
             case 2:
                 show_path = not show_path
             case 3:

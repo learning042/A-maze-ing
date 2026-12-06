@@ -6,7 +6,7 @@ class DisjointSet:
         """Initialize each element of items as its own representative"""
         self.parents = {x: x for x in items}
 
-    """ 
+    """
     def find(self, x: Any) -> Any:
         root = x
         # x -> y -> z -><-
@@ -14,7 +14,7 @@ class DisjointSet:
         # root = y
         # self.parents[y] = z != y
         # root = z
-        # self.parents[z] = z ai para 
+        # self.parents[z] = z ai para
         while self.parents[root] != root:
             root = self.parents[root]
         return root

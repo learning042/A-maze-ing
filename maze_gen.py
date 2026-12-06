@@ -31,10 +31,13 @@ class MazeGenerator(ABC):
                 fcolor: tuple[int, int, int] = COLORS["blue"],
                 has_42: bool = True,
                 frame_duration: float = 0.001,
-                is_perfect: bool = True
+                is_perfect: bool = True,
+                seed: int | None = None
                 ) -> Maze | None:
         if width <= 0 and height <= 0:
             return None
+        if seed:
+            random.seed(seed)
         # Para mim, ambos sendo 0 seria ok mas se for um sendo nao nulo
         # e outro sendo nao nulo, ai seria erro, oq acha???
         # Precisamos testar aqui casos absurdos tipo o user usar o end nao sendo uma tupla ?
@@ -66,7 +69,7 @@ class MazeGenerator(ABC):
                 time.sleep(snapshot.frame_duration)
             except KeyboardInterrupt:
                 print("\033[?25h\n")
-                return
+                return None
         if maze is not None and not is_perfect:
             maze.pacman()
         # Shows the cursor
@@ -110,6 +113,7 @@ class KruskalGenerator(MazeGenerator):
                 cell_set.union(cell1, cell2)
                 yield maze
         return maze
+
 
 # Aparentemente da para deixar melhor esse algoritmo
 class AldousBroderGenerator(MazeGenerator):

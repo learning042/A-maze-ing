@@ -33,7 +33,8 @@ class Maze:
                         line of the maze
             wcolor: Wall color
             fcolor: floor color
-            frame_duration: Duration of each frame when doing any change on the maze.
+            frame_duration: Duration of each frame when
+                        doing changes on the maze.
 
         """
         self.width = width
@@ -52,7 +53,7 @@ class Maze:
     def show(
         self,
         attribute: str,
-        filename: str = "sys.stdout",
+        filename: str | None = None,
         clear: bool = False,
         append: bool = False,
         solving_animation: bool = False
@@ -61,7 +62,7 @@ class Maze:
         from solve_maze import solve_maze, get_path
         mode = "a" if append else "w"
         context: IO[str] | nullcontext[TextIO] = nullcontext(sys.stdout)
-        if filename != "sys.stdout":
+        if filename is not None:
             try:
                 context = open(filename, mode)
             except OSError as e:
@@ -88,10 +89,7 @@ class Maze:
                 if solving_animation:
                     view = self.get_graphical_view()
                     print("\033[H" + render_maze(view, wcolor, fcolor))
-                    try:
-                        time.sleep(self.frame_duration)
-                    except KeyboardInterrupt:
-                        pass
+                    time.sleep(self.frame_duration)
             print("\033[?25h\n")
             print(get_path(self), file=f)
             self.turn_all_cells_unvisited()
@@ -248,7 +246,7 @@ class Maze:
             for cell in row:
                 cell.in_path = False
 
-    #falar sobre isso
+    # falar sobre isso
     def pacman(self, pacman_animation: bool = True) -> None:
         def fill_horizontal_holes(maze: Maze) -> Generator[None, None, None]:
             for i in range(maze.height):
@@ -341,7 +339,9 @@ class Maze:
         return deadends
 
     def get_walls(self) -> list[list[Cell]]:
-        """Return a list of walls, i.e. a list of a list of ceil and its neighbour"""
+        """
+        Return a list of walls, i.e. a list of a list of cell and its neighbor
+        """
         walls: list[list[Cell]] = []
         for row in self.grid:
             for cell in row:

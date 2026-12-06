@@ -28,8 +28,8 @@ install:
 		echo "Invalid package manager. Try again with uv or pip"; \
 		exit 1; \
 	fi
-	
-run:
+
+run: install
 	@if [ "$(PKG_MANAGER)" = "uv" ]; then \
 		uv run $(MAIN) $(CONFIG_FILE); \
 	elif [ "$(PKG_MANAGER)" = "pip" ]; then \
@@ -38,6 +38,7 @@ run:
 		echo "Invalid package manager. Try again with uv or pip"; \
 		exit 1; \
 	fi
+
 debug:
 	@if [ "$(PKG_MANAGER)" = "uv" ]; then \
 		uv run $(PYTHON) -m pdb $(MAIN); \

@@ -1,5 +1,5 @@
 from maze import Maze
-from cell import DIRECTIONS
+from constants import DIRECTIONS
 from tuple_op import subtract_tuples
 from typing import Generator
 

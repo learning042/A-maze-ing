@@ -1,6 +1,8 @@
 """Constants shared across the project."""
 
 
+from enum import Enum
+
 NORTH = (-1, 0)
 EAST = (0, 1)
 SOUTH = (1, 0)
@@ -37,3 +39,13 @@ ICON_42 = (
         "  # #  ",
         "  # ###"
 )
+
+
+class CellColorCharRepr(Enum):
+    FLOOR = " "
+    WALL = "█"
+    CELL_42 = "#"
+    VISITED = "v"
+    START = "s"
+    END = "e"
+    PATH = "-"
