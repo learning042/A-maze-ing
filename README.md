@@ -368,8 +368,5 @@ Makefile).
 ### Use of AI
 
 <!-- TODO: confirm and adapt, jlandeir must add his own use. -->
-AI (Claude) was used to review the code and find bugs, to explain the PEP 257
-docstring conventions, to propose fixes and rewrites of some functions, to write
-a test suite and to write this README and the one of the package. The
-suggestions were tested and only kept when we could explain them. The design of
-the project, the algorithms and the code were written by us.
+LLM (Claude) was used to review the code and find bugs, to explain the PEP 257
+docstring conventions, to write a test suite and to write this README and the one of the package. The design of the project, the algorithms and the code were written by us.
