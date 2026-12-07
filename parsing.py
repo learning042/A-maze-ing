@@ -55,17 +55,26 @@ class ConfigModel(BaseModel):
     @classmethod
     def parse_coord(cls, value: str) -> tuple[int, int]:
         if isinstance(value, str):
-            converted = tuple(int(num) for num in value.split(","))
-            if len(converted) != 2:
+            parts = value.split(",")
+            if len(parts) != 2:
                 raise ValueError(
                     f"Incorrect format of '{value}'" +
                     " it should be 'int,int' format"
                 )
-            return converted
+            x, y = int(parts[0]), int(parts[1])
+            return (y, x) # stores as (row, col)
         return value
 
+    ### PAGINA 8 do subject diz que entry deve ser diferente de exit
+    ### E tambem considerei agora convencao do subject para x e y
     @model_validator(mode="after")
     def check_entry_exit(self) -> "ConfigModel":
+        if self.ENTRY == self.EXIT:
+            raise ValueError("'ENTRY' and 'EXIT' must be different") 
+        for coord in ("ENTRY", "EXIT"):
+            row, col = getattr(self, coord)
+            if row >= self.HEIGHT or col >= self.WIDTH:
+                raise ValueError(f"'{coord}' must be inside the maze")
         if self.WIDTH < 9 or self.HEIGHT < 6:
             self.HAS_42 = False
         if self.HAS_42:

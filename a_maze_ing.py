@@ -94,13 +94,6 @@ def main() -> None:
         print("=== A-Maze-ing ===")
         choice = 0
         while (choice not in range(1, 5)):
-            if config.EXIT == config.ENTRY:
-                print(
-                    colorize_string(
-                     "[WARNING] The ENTRY and the EXIT are in the same place",
-                     255, 0, 0),
-                    file=sys.stderr
-                )
             try:
                 choice = int(input(
                     "1. Re-generate a new maze\n"

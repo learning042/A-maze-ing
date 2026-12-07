@@ -81,8 +81,9 @@ class Maze:
                         value = value()
                     print(value, file=f, end="")
                 print(file=f)
-            print(f"\n{self.start[0]},{self.start[1]}", file=f)
-            print(f"{self.end[0]},{self.end[1]}", file=f)
+            # troquei 1 por 0 e 0 por 1 para ficar igual o subject
+            print(f"\n{self.start[1]},{self.start[0]}", file=f)
+            print(f"{self.end[1]},{self.end[0]}", file=f)
             wcolor = self.wcolor
             fcolor = self.fcolor
             for _ in solve_maze(self):

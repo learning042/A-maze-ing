@@ -34,8 +34,13 @@ class MazeGenerator(ABC):
                 is_perfect: bool = True,
                 seed: int | None = None
                 ) -> Maze | None:
-        if width <= 0 and height <= 0:
-            return None
+        if width <= 0 or height <= 0:
+            raise ValueError("Maze dimensions must be positive")
+        for (name, (row, col)) in (("start", start), ("end", end)):
+            if not (0 <= row < height or 0 <= col < width):
+                raise ValueError(f"'{name} {(row, col)} is outside the maze")
+        if start == end:
+            raise ValueError("start and end must be different")
         if seed:
             random.seed(seed)
         # Para mim, ambos sendo 0 seria ok mas se for um sendo nao nulo
