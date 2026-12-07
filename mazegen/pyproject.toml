@@ -8,8 +8,8 @@ version = "1.0.0"
 description = "Generate, solve and render rectangular mazes in the terminal"
 readme = "README.md"
 authors = [
-    {name = "tpinto-v",email = "tpinto-v@student.42lisboa.com"}
-    {name = "jlandeir",email = "jlandeir@student.42lisboa.com"},
+    {name = "tpinto-v",email = "tpinto-v@student.42lisboa.com"},
+    {name = "jlandeir",email = "jlandeir@student.42lisboa.com"}
 ]
 requires-python = ">=3.10,<3.11"
 dependencies = [

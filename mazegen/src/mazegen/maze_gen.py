@@ -38,7 +38,9 @@ class MazeGenerator(ABC):
                 is_perfect: bool = True,
                 seed: int | None = None
                 ) -> Maze | None:
-        """Create and animate a maze using the selected generation algorithm."""
+        """
+        Create and animate a maze using the selected generation algorithm.
+        """
         if width <= 0 or height <= 0:
             raise ValueError("Maze dimensions must be positive")
         for (name, (row, col)) in (("start", start), ("end", end)):
@@ -48,6 +50,7 @@ class MazeGenerator(ABC):
             raise ValueError("start and end must be different")
         if seed:
             random.seed(seed)
+        maze = Maze(width, height, end, start, wcolor, fcolor, frame_duration)
         if width < 9 or height < 6:
             has_42 = False
             print("Maze dimensions too small for 42 pattern", file=sys.stderr)

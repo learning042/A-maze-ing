@@ -1,4 +1,6 @@
-"""Define shared constants, maze directions, colors, and cell representations."""
+"""
+Define shared constants, maze directions, colors, and cell representations.
+"""
 
 from enum import Enum
 
