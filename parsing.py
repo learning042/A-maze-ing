@@ -64,10 +64,10 @@ class ConfigModel(BaseModel):
     @field_validator("PERFECT", mode="before")
     @classmethod
     def parse_perfect(cls, value: str) -> bool:
-    """Accept only 'True' or 'False' as boolean values."""
-    if value not in ("True", "False"):
-        raise ValueError("'PERFECT' must be 'True' or 'False'")
-    return value == "True"
+        """Accept only 'True' or 'False' as boolean values."""
+        if value not in ("True", "False"):
+            raise ValueError("'PERFECT' must be 'True' or 'False'")
+        return value == "True"
 
     @model_validator(mode="after")
     def check_entry_exit(self) -> "ConfigModel":

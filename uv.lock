@@ -1,10 +1,10 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.10.*"
 
 [[package]]
 name = "amazeing"
-version = "0.1.0"
+version = "1.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "flake8" },
@@ -21,9 +21,9 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "flake8" },
-    { name = "mazegen", path = "mazegen/dist/mazegen-1.0.0-py3-none-any.whl" },
+    { name = "mazegen", path = "mazegen-1.0.0-py3-none-any.whl" },
     { name = "mypy" },
-    { name = "pydantic" },
+    { name = "pydantic", specifier = ">=2.0,<3" },
 ]
 
 [package.metadata.requires-dev]
@@ -154,21 +154,19 @@ wheels = [
 [[package]]
 name = "mazegen"
 version = "1.0.0"
-source = { path = "mazegen/dist/mazegen-1.0.0-py3-none-any.whl" }
+source = { path = "mazegen-1.0.0-py3-none-any.whl" }
 dependencies = [
     { name = "flake8" },
     { name = "mypy" },
-    { name = "pydantic" },
 ]
 wheels = [
-    { filename = "mazegen-1.0.0-py3-none-any.whl", hash = "sha256:0437fdd3fba297966707165b7cd28f2e2942e0a5958e70402b74680305f180f5" },
+    { filename = "mazegen-1.0.0-py3-none-any.whl", hash = "sha256:3352858ec7f79183145626d2e0bfda67dae18fbc05f5950e969fc4662bf28ff3" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "flake8" },
     { name = "mypy" },
-    { name = "pydantic" },
 ]
 
 [[package]]
