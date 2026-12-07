@@ -1,4 +1,3 @@
-from render import colorize_string
 import readline  # noqa: F401
 from pydantic import (
     BaseModel,
@@ -10,16 +9,7 @@ from pydantic import (
     ConfigDict
 )
 from typing import Literal, Optional
-from constants import COLORS, ICON_42
-
-
-def icon_42_origin(
-        height: PositiveInt,
-        width: PositiveInt
-        ) -> tuple[int, int]:
-    """Return the position (row, column) of the top left corner of the 42 icon
-    """
-    return ((height - len(ICON_42)) // 2, (width - len(ICON_42[0])) // 2)
+from mazegen import COLORS, ICON_42, icon_42_origin, colorize_string
 
 
 def is_in_42(
@@ -62,15 +52,15 @@ class ConfigModel(BaseModel):
                     " it should be 'int,int' format"
                 )
             x, y = int(parts[0]), int(parts[1])
-            return (y, x) # stores as (row, col)
+            return (y, x)  # stores as (row, col)
         return value
 
-    ### PAGINA 8 do subject diz que entry deve ser diferente de exit
-    ### E tambem considerei agora convencao do subject para x e y
+    # PAGINA 8 do subject diz que entry deve ser diferente de exit
+    # E tambem considerei agora convencao do subject para x e y
     @model_validator(mode="after")
     def check_entry_exit(self) -> "ConfigModel":
         if self.ENTRY == self.EXIT:
-            raise ValueError("'ENTRY' and 'EXIT' must be different") 
+            raise ValueError("'ENTRY' and 'EXIT' must be different")
         for coord in ("ENTRY", "EXIT"):
             row, col = getattr(self, coord)
             if row >= self.HEIGHT or col >= self.WIDTH:

@@ -1,13 +1,12 @@
-from cell import Cell
-from tuple_op import sum_tuples, subtract_tuples
+from .cell import Cell
+from .tuple_op import sum_tuples, subtract_tuples
 from typing import Generator, IO, TextIO
 import random
 import sys
 import time
 from contextlib import nullcontext
-from render import render_maze
-from parsing import icon_42_origin
-from constants import NORTH, EAST, SOUTH, WEST, DIRECTIONS, COLORS, ICON_42
+from .render import render_maze
+from .constants import NORTH, EAST, SOUTH, WEST, DIRECTIONS, COLORS, ICON_42
 
 
 class Maze:
@@ -48,7 +47,6 @@ class Maze:
         self.wcolor = wcolor
         self.fcolor = fcolor
         self.frame_duration = frame_duration
-        self.mark_visited(*self.start)
 
     def show(
         self,
@@ -59,7 +57,7 @@ class Maze:
         solving_animation: bool = False
      ) -> None:
 
-        from solve_maze import solve_maze, get_path
+        from .solve_maze import solve_maze, get_path
         mode = "a" if append else "w"
         context: IO[str] | nullcontext[TextIO] = nullcontext(sys.stdout)
         if filename is not None:
@@ -352,3 +350,12 @@ class Maze:
                             and cell.col < neighbour.col)):
                         walls.append([cell, neighbour])
         return walls
+
+
+def icon_42_origin(
+        height: int,
+        width: int
+        ) -> tuple[int, int]:
+    """Return the position (row, column) of the top left corner of the 42 icon
+    """
+    return ((height - len(ICON_42)) // 2, (width - len(ICON_42[0])) // 2)

@@ -10,14 +10,14 @@ EXIT=0,0
 OUTPUT_FILE=maze.txt
 
 # Perfect maze
-PERFECT=False
+PERFECT=True
 # consider 0, 1, yes, no ????????????????????
 
 # Optional seed
 # SEED=42
 
 # Optional algorithm - Must be one of "DFS", "KRUSKAL" or "ALDOUS_BRODER"
-ALGORITHM=ALDOUS_BRODER
+# ALGORITHM=KRUSKAL
 
 # Optional frame duration
 # FRAME_DURATION=0.1

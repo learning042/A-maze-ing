@@ -1,11 +1,11 @@
-from maze import Maze
+from .maze import Maze
 from abc import ABC, abstractmethod
 from collections.abc import Generator
-from cell import Cell
-from disjoint_set import DisjointSet
-from tuple_op import sum_tuples
-from render import render_maze
-from constants import NORTH, EAST, SOUTH, WEST, COLORS
+from .cell import Cell
+from .disjoint_set import DisjointSet
+from .tuple_op import sum_tuples
+from .render import render_maze
+from .constants import NORTH, EAST, SOUTH, WEST, COLORS
 
 import random
 import time
@@ -89,6 +89,7 @@ class DFSGenerator(MazeGenerator):
                   maze: Maze,
                   ) -> Generator[Maze, None, Maze]:
         stack = [maze.get_cell(*maze.start)]
+        maze.mark_visited(*maze.start)
         while stack:
             current = stack[-1]
             neighbors = maze.return_available_neighbors(current)
@@ -112,8 +113,8 @@ class KruskalGenerator(MazeGenerator):
         while walls:
             random_wall = walls.pop(random.randrange(len(walls)))
             cell1, cell2 = random_wall
-            if (not (cell1.is_42 and not cell2.is_42)
-                    and cell_set.find(cell1) != cell_set.find(cell2)):
+            if ((not cell1.is_42 and not cell2.is_42
+                    and cell_set.find(cell1) != cell_set.find(cell2))):
                 maze.edit_wall(cell1, cell2, False)
                 cell_set.union(cell1, cell2)
                 yield maze
@@ -128,6 +129,7 @@ class AldousBroderGenerator(MazeGenerator):
                   ) -> Generator[Maze, None, Maze]:
         """Walk randomly, opening a wall whenever an unvisited cell is hit."""
         maze.turn_all_cells_unvisited()
+        maze.mark_visited(*maze.start)
         curr = maze.get_cell(*maze.start)
         curr.mark_visited()
         remaining = sum(not cell.visited and not cell.is_42

@@ -9,11 +9,15 @@ requires-python = ">=3.10,<3.11"
 dependencies = [
 	"mypy",
 	"flake8",
-	"pydantic"
+	"pydantic",
+	"mazegen",
 ]
 
 [tool.uv]
 package = false
+
+[tool.uv.sources]
+mazegen = { path = "mazegen/dist/mazegen-1.0.0-py3-none-any.whl" }
 
 [dependency-groups]
 dev = [

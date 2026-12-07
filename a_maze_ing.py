@@ -1,17 +1,18 @@
-from maze_gen import (MazeGenerator,
-                      DFSGenerator,
-                      KruskalGenerator,
-                      AldousBroderGenerator
-                      )
-from maze import Maze
-from render import render_maze, colorize_string
+from mazegen import (
+                     MazeGenerator,
+                     DFSGenerator,
+                     KruskalGenerator,
+                     AldousBroderGenerator,
+                     Maze,
+                     render_maze,
+                     COLORS
+)
 from parsing import ConfigModel, build_config, choose_colors
 import os
 import subprocess
 import sys
 import time
 import readline  # noqa: F401
-from constants import COLORS
 
 MAZE_ALGORITHMS: dict[str,
                       type[DFSGenerator] |

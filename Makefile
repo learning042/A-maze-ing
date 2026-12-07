@@ -8,7 +8,7 @@ PKG_MANAGER ?= uv
 
 PYTHON ?= python3.10
 
-VENV_NAME ?= .venv
+VENV_NAME=$(if $(filter uv, $(PKG_MANAGER)),.venv,venv)
 
 CONFIG_FILE ?= config.txt
 
@@ -29,7 +29,7 @@ install:
 		exit 1; \
 	fi
 
-run: install
+run:
 	@if [ "$(PKG_MANAGER)" = "uv" ]; then \
 		uv run $(MAIN) $(CONFIG_FILE); \
 	elif [ "$(PKG_MANAGER)" = "pip" ]; then \
@@ -49,8 +49,13 @@ debug:
 		exit 1;\
 	fi
 
-venv: 
-	$(PYTHON) -m venv $(VENV_NAME)
+venv:
+	if [ "$(PKG_MANAGER)" = "pip" ]; then \
+		$(PYTHON) -m venv $(VENV_NAME); \
+	else \
+		echo "Invalid package manager. Try again with pip"; \
+		exit 1;\
+	fi
 
 clean:
 	find . -name "__pycache__" -exec rm -rf {} +

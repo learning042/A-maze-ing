@@ -1,4 +1,4 @@
-from constants import DIRECTIONS
+from .constants import DIRECTIONS
 
 
 class Cell:

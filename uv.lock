@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.10.*"
 
 [[package]]
@@ -8,6 +8,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "flake8" },
+    { name = "mazegen" },
     { name = "mypy" },
     { name = "pydantic" },
 ]
@@ -20,6 +21,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "flake8" },
+    { name = "mazegen", path = "mazegen/dist/mazegen-1.0.0-py3-none-any.whl" },
     { name = "mypy" },
     { name = "pydantic" },
 ]
@@ -147,6 +149,26 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/a0/4e/34101ab9f8f5b77265b833f7184374bb7bf4e12aee2cafe4bdae559474c0/librt-0.17.0-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:5872c9bfc14db93c721286340000fc105e8d2ed8033738ed1653026da2533bae", size = 648559, upload-time = "2026-11-19T14:08:24.073Z" },
     { url = "https://files.pythonhosted.org/packages/4e/e4/e92a5fe9d21630af376ba455ff3ccf361665e8ec28eaca88047b99d1acf8/librt-0.17.0-cp310-cp310-win32.whl", hash = "sha256:8969e218c763704e9a153223e38daecb3945641d0e5e63f69dbfc1f06c8ace58", size = 107969, upload-time = "2026-11-19T14:08:25.253Z" },
     { url = "https://files.pythonhosted.org/packages/67/e1/a579e8d27043845eaf105b02d869b71934be988d9b21f80b10f7f3a4a6cc/librt-0.17.0-cp310-cp310-win_amd64.whl", hash = "sha256:0d948526d121d4c35a3fcf40e25ef0a3141138f556c0f84a8ef4154ecc283dca", size = 137650, upload-time = "2026-11-19T14:08:26.332Z" },
+]
+
+[[package]]
+name = "mazegen"
+version = "1.0.0"
+source = { path = "mazegen/dist/mazegen-1.0.0-py3-none-any.whl" }
+dependencies = [
+    { name = "flake8" },
+    { name = "mypy" },
+    { name = "pydantic" },
+]
+wheels = [
+    { filename = "mazegen-1.0.0-py3-none-any.whl", hash = "sha256:0437fdd3fba297966707165b7cd28f2e2942e0a5958e70402b74680305f180f5" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "flake8" },
+    { name = "mypy" },
+    { name = "pydantic" },
 ]
 
 [[package]]

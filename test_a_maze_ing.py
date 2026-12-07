@@ -24,19 +24,19 @@ from typing import NamedTuple
 
 import pytest
 
-from cell import Cell
-from disjoint_set import DisjointSet
-from maze import Maze
-from maze_gen import (
+from mazegen.src.mazegen.cell import Cell
+from mazegen.src.mazegen.disjoint_set import DisjointSet
+from mazegen.src.mazegen.maze import Maze
+from mazegen.src.mazegen.maze_gen import (
     AldousBroderGenerator,
     DFSGenerator,
     KruskalGenerator,
     MazeGenerator,
 )
 from parsing import build_config, is_in_42
-from render import colorize_string
-from solve_maze import get_path, solve_maze
-from tuple_op import subtract_tuples, sum_tuples
+from mazegen.src.mazegen.render import colorize_string
+from mazegen.src.mazegen.solve_maze import get_path, solve_maze
+from mazegen.src.mazegen.tuple_op import subtract_tuples, sum_tuples
 
 ROOT = Path(__file__).resolve().parent
 MAIN = ROOT / "a_maze_ing.py"
@@ -485,6 +485,7 @@ def test_graphical_view_shape(tmp_path: Path) -> None:
     assert len(lines) == 2 * height + 1
     assert all(len(line) == 2 + 5 * width for line in lines)
     assert "sss" in REAL_VIEW(maze) and "eee" in REAL_VIEW(maze)
+
 
 def test_colorize_string_wraps_colours() -> None:
     """Out of range colours wrap around modulo 256."""

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["uv_build >= 0.13, <0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "mazegen"
+version = "1.0.0"
+description = ""
+authors = [
+    {name = "learning042",email = "individualthinking1403@gmail.com"}
+]
+requires-python = ">=3.10,<3.11"
+dependencies = [
+	"mypy",
+	"flake8",
+	"pydantic"
+]
+
+[tool.uv]
+package = true

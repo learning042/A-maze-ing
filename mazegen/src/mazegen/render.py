@@ -1,4 +1,4 @@
-from constants import CellColorCharRepr
+from .constants import CellColorCharRepr
 
 
 def colorize_string(

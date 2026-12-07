@@ -1,6 +1,6 @@
-from maze import Maze
-from constants import DIRECTIONS
-from tuple_op import subtract_tuples
+from .maze import Maze
+from .constants import DIRECTIONS
+from .tuple_op import subtract_tuples
 from typing import Generator
 
 
