@@ -1,222 +1,205 @@
 # mazegen
 
-A small, dependency-free Python package to **generate, solve and render
-rectangular mazes**. It ships three generation algorithms (DFS, Kruskal and
-Aldous-Broder), a breadth-first shortest-path solver, a hexadecimal file
-exporter and an ANSI true-colour terminal renderer.
+A small maze generator for Python. It builds perfect or non-perfect mazes with
+three algorithms (DFS, Kruskal, Aldous-Broder), solves them with a BFS, writes
+them in a hexadecimal wall format and can draw them in the terminal.
 
-- Python 3.10
-- No runtime dependencies
-- Fully typed
+It was written for the A-Maze-ing project of the 42 curriculum, by tpinto-v and
+jlandeir, and is meant to be reused in other projects.
+
+- Python 3.10 or later
+- No dependencies (standard library only)
+- Typed (`py.typed`): works with mypy
 
 ## Installation
 
-From the built wheel:
+From the wheel (it is at the root of the A-Maze-ing repository):
 
-```bash
-pip install mazegen-1.0.0-py3-none-any.whl
-# or, with uv
+```
+pip install ./mazegen-1.0.0-py3-none-any.whl
+```
+
+With uv:
+
+```
 uv add ./mazegen-1.0.0-py3-none-any.whl
 ```
 
-Building it from source (needs [uv](https://docs.astral.sh/uv/)):
+In a `requirements.txt`:
 
-```bash
-cd mazegen
-uv build            # creates dist/mazegen-1.0.0-py3-none-any.whl and .tar.gz
+```
+./mazegen-1.0.0-py3-none-any.whl
 ```
 
 ## Quick start
 
 ```python
 from mazegen import DFSGenerator
+from mazegen.solve_maze import solve_maze, get_path
 
 maze = DFSGenerator().creator(
     width=20,
-    height=10,
-    start=(0, 0),          # (row, col)
-    end=(9, 19),           # (row, col)
+    height=15,
+    start=(0, 0),            # (row, col)
+    end=(14, 19),            # (row, col)
     is_perfect=True,
     seed=42,
-    frame_duration=0.001,
 )
+if maze is None:             # generation interrupted with Ctrl+C
+    raise SystemExit(1)
 
-maze.show("hex", "maze.txt")   # writes the maze + shortest path to maze.txt
+for _ in solve_maze(maze):   # BFS, yields at each step
+    pass
+print(get_path(maze))        # shortest path, e.g. "SSEENE..."
 ```
 
-> `creator` animates the generation in the terminal (it clears the screen and
-> hides the cursor while it runs). Use a very small `frame_duration` to make it
-> nearly instant.
-
-> **Coordinates:** inside the package everything is `(row, col)` with `(0, 0)`
-> at the top-left corner. The output file written by `show` uses `x,y`
-> (`col,row`), as the 42 subject requires.
+`creator()` shows the generation animation in the terminal and clears the screen
+when it ends (see [Notes](#notes)).
 
 ## Generating a maze
 
-All generators inherit from `MazeGenerator` and share the same entry point:
+Choose the algorithm by choosing the class, then call `creator()`:
+
+| Class | Algorithm |
+|---|---|
+| `DFSGenerator` | Depth-first search (long winding corridors). |
+| `KruskalGenerator` | Randomised Kruskal with a disjoint set. |
+| `AldousBroderGenerator` | Random walk (every maze equally likely, but slower). |
+
+All of them are subclasses of `MazeGenerator`.
 
 ```python
-MazeGenerator.creator(
-    width, height, end,
-    start=(0, 0),
-    wcolor=COLORS["yellow"],
-    fcolor=COLORS["blue"],
-    has_42=True,
-    frame_duration=0.001,
-    is_perfect=True,
-    seed=None,
-) -> Maze | None
+creator(width, height, end, start=(0, 0), wcolor=COLORS["yellow"],
+        fcolor=COLORS["blue"], has_42=True, frame_duration=0.001,
+        is_perfect=True, seed=None) -> Maze | None
 ```
 
-| Parameter        | Type                  | Description |
-|------------------|-----------------------|-------------|
-| `width`          | `int`                 | Number of columns (> 0) |
-| `height`         | `int`                 | Number of rows (> 0) |
-| `end`            | `tuple[int, int]`     | `(row, col)` of the exit |
-| `start`          | `tuple[int, int]`     | `(row, col)` of the entry. Must differ from `end` |
-| `wcolor`         | `tuple[int, int, int]`| RGB colour of walls |
-| `fcolor`         | `tuple[int, int, int]`| RGB colour of floor |
-| `has_42`         | `bool`                | Draw the 42 icon in the middle (only if width >= 9 and height >= 6) |
-| `frame_duration` | `float`               | Seconds between animation frames |
-| `is_perfect`     | `bool`                | `True`: exactly one path between any two cells. `False`: loops are added |
-| `seed`           | `int \| None`         | Seed for reproducible mazes |
+| Parameter | Description |
+|---|---|
+| `width` | Number of columns. Must be positive. |
+| `height` | Number of rows. Must be positive. |
+| `end` | Exit cell as `(row, col)`. |
+| `start` | Entry cell as `(row, col)`. Default `(0, 0)`. Must differ from `end`. |
+| `wcolor` | Wall colour, an `(r, g, b)` tuple. See `COLORS`. |
+| `fcolor` | Floor colour, an `(r, g, b)` tuple. |
+| `has_42` | Draw the "42" pattern with fully closed cells. It is dropped, with a message on `stderr`, if `width < 9` or `height < 6`. |
+| `frame_duration` | Seconds between the frames of the animation. |
+| `is_perfect` | `True`: exactly one path between any two cells. `False`: dead-ends are opened to create loops, and open areas of 3x3 or more are closed again. |
+| `seed` | Integer seed. The same seed and parameters give the same maze. `None`: random. |
 
-It returns a `Maze`, or `None` if the user interrupted the generation with
-`Ctrl+C`. Invalid arguments raise `ValueError`.
+It returns a `Maze`, or `None` if the generation was interrupted with Ctrl+C. It
+raises `ValueError` if a dimension is not positive, if `start` or `end` is
+outside the maze, if `start == end`, or if `start` or `end` is inside the 42
+pattern.
 
-Available generators:
+Every maze has walls on its borders, coherent walls between neighbours (a wall
+is always closed or open on both sides) and every non-42 cell is reachable.
 
-| Class                   | Algorithm        | Character |
-|-------------------------|------------------|-----------|
-| `DFSGenerator`          | Recursive backtracker | Long winding corridors, fast |
-| `KruskalGenerator`      | Randomised Kruskal (union-find) | Many short dead ends |
-| `AldousBroderGenerator` | Random walk      | Unbiased, slow |
+## Accessing the maze
 
-### Writing your own algorithm
-
-Subclass `MazeGenerator` and implement `generator`. It receives the `Maze`,
-removes walls with `maze.edit_wall(cell_a, cell_b, False)` and **yields the maze
-after each change** (that is what drives the animation):
+Coordinates inside the package are always `(row, col)`: the row grows
+downwards and the column grows to the right.
 
 ```python
-import random
-from collections.abc import Generator
-from mazegen import MazeGenerator, Maze
-
-
-class MyGenerator(MazeGenerator):
-    def generator(self, maze: Maze) -> Generator[Maze, None, Maze]:
-        stack = [maze.get_cell(*maze.start)]
-        maze.mark_visited(*maze.start)
-        while stack:
-            current = stack[-1]
-            options = maze.return_available_neighbors(current)
-            if not options:
-                stack.pop()
-                continue
-            nxt = random.choice(options)
-            nxt.mark_visited()
-            maze.edit_wall(current, nxt, False)
-            stack.append(nxt)
-            yield maze
-        return maze
+maze.width, maze.height       # size in cells
+maze.start, maze.end          # (row, col)
+maze.grid[row][col]           # list of lists of Cell
+maze.get_cell(row, col)       # same as grid[row][col]
 ```
 
-## The `Maze` structure
+A `Cell` has:
 
-`maze.grid` is a list of rows, each row a list of `Cell`. Use
-`maze.get_cell(row, col)` or `maze.grid[row][col]`.
+| Attribute / method | Meaning |
+|---|---|
+| `row`, `col` | Position of the cell. |
+| `north`, `east`, `south`, `west` | `True` if that wall is closed. |
+| `is_42` | `True` if the cell belongs to the 42 pattern (all walls closed). |
+| `position()` | `(row, col)`. |
+| `hex()` | One hex digit with the closed walls: bit 0 north, 1 east, 2 south, 3 west. |
+
+For example:
 
 ```python
 cell = maze.get_cell(0, 0)
-
-cell.north, cell.east, cell.south, cell.west   # True = wall is closed
-cell.position()                                # (row, col)
-cell.hex()                                     # 'f', 'a', ... see below
-cell.is_42                                     # part of the 42 icon?
-cell.is_deadend()                              # three or more walls closed?
+print(cell.north, cell.east, cell.south, cell.west)
+print(cell.hex())             # e.g. 'd'
 ```
 
-`cell.hex()` is one hex digit: `north = 1`, `east = 2`, `south = 4`, `west = 8`,
-added together for every closed wall.
+### Writing the maze
 
-Other useful `Maze` attributes and methods:
-
-| Member | Description |
-|--------|-------------|
-| `width`, `height`, `start`, `end` | Maze parameters |
-| `wcolor`, `fcolor` | Current wall / floor RGB colours (you can change them) |
-| `edit_wall(a, b, state)` | Close (`True`) or open (`False`) the wall between two adjacent cells |
-| `return_available_neighbors(cell)` | Unvisited, non-42 neighbours |
-| `get_graphical_view()` | The maze as a string of block characters |
-| `show(attribute, filename=None, ...)` | Export the maze, see below |
-| `pacman()` | Open walls at dead ends to create loops |
-
-## Solving and exporting
+`maze.show(attribute, filename=None)` prints one `attribute` of every cell, row
+by row. With `"hex"` it writes the usual maze file, after solving the maze:
+the hex grid, an empty line, the entry and the exit as `x,y` (column, row), and
+the shortest path with `N`, `E`, `S`, `W`.
 
 ```python
-maze.show("hex", "maze.txt")
+maze.show("hex", "maze.txt")  # to a file
+maze.show("hex")              # to the terminal
 ```
 
-writes:
-
-```
-bd5539555157          <- one line per row, one hex digit per cell
-c3f96afff853
-...
-
-0,0                   <- entry as x,y
-11,7                  <- exit as x,y
-SESSSWSEENESSEESENESENESENNESS    <- shortest path (N/E/S/W)
-```
-
-If `filename` is `None` the same content is printed to stdout.
-Pass `solving_animation=True` to watch the BFS run in the terminal.
-
-To get the solution as a string in your own code:
+## Solving
 
 ```python
 from mazegen.solve_maze import solve_maze, get_path
 
-for _ in solve_maze(maze):   # BFS is a generator, it must be exhausted
+for _ in solve_maze(maze):    # BFS from maze.start to maze.end
     pass
-print(get_path(maze))        # e.g. "SESSSWSEENESSEESENESENESENNESS"
+path = get_path(maze)         # "ESSWN..." from start to end
 ```
 
-After `get_path`, every cell on the solution has `cell.in_path == True`.
+`solve_maze()` is a generator that yields after each step, so you can draw the
+search while it runs. After `get_path()`, the cells of the shortest path have
+`cell.in_path == True`.
 
-## Rendering in the terminal
+## Drawing in the terminal
 
 ```python
-from mazegen import render_maze, COLORS
+from mazegen import render_maze
 
-print(render_maze(maze.get_graphical_view(), COLORS["purple"], COLORS["black"],
-                  show_path=True))
+view = maze.get_graphical_view()
+print(render_maze(view, maze.wcolor, maze.fcolor, show_path=True))
 ```
 
-`COLORS` is a dict of named RGB tuples (`white`, `red`, `green`, `blue`,
-`yellow`, `orange`, `purple`, `cyan`, `pink`, `gray`, `dark_gray`, `black`).
-`colorize_string(text, r, g, b, is_background=False)` wraps any text in an ANSI
-24-bit colour escape.
+`render_maze()` turns the text drawing of `get_graphical_view()` into ANSI 24-bit
+colours. `maze.wcolor` and `maze.fcolor` can be changed at any time, and
+`COLORS` has some ready-made colours (`"red"`, `"green"`, `"purple"`, ...).
 
 ## Public API
 
-```python
-from mazegen import (
-    Cell, Maze,
-    MazeGenerator, DFSGenerator, KruskalGenerator, AldousBroderGenerator,
-    render_maze, colorize_string,
-    COLORS, ICON_42, icon_42_origin,
-)
+Everything below can be imported from `mazegen`:
+
+| Name | What it is |
+|---|---|
+| `MazeGenerator` | Base class of the generators; its `creator()` builds the maze. |
+| `DFSGenerator`, `KruskalGenerator`, `AldousBroderGenerator` | The three algorithms. |
+| `Maze` | The grid of cells and the operations on it. |
+| `Cell` | One cell and its four walls. |
+| `render_maze`, `colorize_string` | Terminal colours. |
+| `COLORS` | Dictionary of named `(r, g, b)` colours. |
+| `ICON_42`, `icon_42_origin` | The 42 pattern and where it is placed. |
+
+The solver is in `mazegen.solve_maze` (`solve_maze`, `get_path`).
+
+## Notes
+
+- `creator()` prints the generation animation in the terminal, hides the cursor
+  while it runs and clears the screen when it ends (with the `clear` / `cls`
+  command). Use a very small `frame_duration` to make it almost instantaneous.
+- The seed is applied with `random.seed(seed)`, which is global: it changes the
+  state of Python's `random` module.
+- Passing `is_perfect=False` removes most dead-ends. The ones that are closed in
+  by the border or by the 42 pattern cannot be removed.
+
+## Building from the sources
+
+The package is built with [uv](https://docs.astral.sh/uv/) from this folder:
+
+```
+uv build --wheel
 ```
 
-`DisjointSet` (generic union-find with path compression) lives in
-`mazegen.disjoint_set` and can be used on its own.
+It creates `dist/mazegen-1.0.0-py3-none-any.whl`.
 
-## Requirements and limits
+## License
 
-- A terminal that understands ANSI escape codes and 24-bit colour.
-- The generation animation always runs; there is currently no "silent" mode other
-  than a tiny `frame_duration`.
-- Cells inside the 42 icon stay fully closed and are never part of the maze.
+See `LICENSE.md` at the root of the A-Maze-ing repository.
