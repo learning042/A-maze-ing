@@ -1,3 +1,5 @@
+"""Main entry point for maze generation and interactive visualization."""
+
 from mazegen import (
                      MazeGenerator,
                      DFSGenerator,
@@ -13,6 +15,7 @@ import subprocess
 import sys
 import time
 import readline  # noqa: F401
+
 
 MAZE_ALGORITHMS: dict[str,
                       type[DFSGenerator] |
@@ -30,6 +33,7 @@ def make_maze_from_config(
             wcolor: tuple[int, int, int] = COLORS["yellow"],
             fcolor: tuple[int, int, int] = COLORS["blue"]
             ) -> Maze | None:
+    """Generate a maze using the provided configuration and generator."""
     try:
         maze = gen.creator(
                             width=config.WIDTH,
@@ -54,6 +58,7 @@ def make_maze_from_config(
 
 
 def _exiting(status: int, sleep_time: float = 1) -> None:
+    """Display an exit message, restore the terminal, and terminate."""
     try:
         print("\nExiting", end="")
         for _ in range(3):
@@ -67,6 +72,7 @@ def _exiting(status: int, sleep_time: float = 1) -> None:
 
 
 def main() -> None:
+    """Load the configuration and run the interactive maze application."""
     if len(sys.argv) != 2:
         print("Usage: python a_maze_ing.py config.txt", file=sys.stderr)
         sys.exit(1)

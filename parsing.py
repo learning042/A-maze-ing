@@ -1,3 +1,5 @@
+"""Configuration parsing, validation, and interactive color selection."""
+
 import readline  # noqa: F401
 from pydantic import (
     BaseModel,
@@ -18,6 +20,7 @@ def is_in_42(
         height: PositiveInt,
         width: PositiveInt
         ) -> bool:
+    """Check whether a maze coordinate overlaps the 42 icon."""
     row_origin, col_origin = icon_42_origin(height, width)
     row_icon = row - row_origin
     col_icon = col - col_origin
@@ -29,6 +32,8 @@ def is_in_42(
 
 
 class ConfigModel(BaseModel):
+    """Validate and store maze configuration parameters."""
+
     model_config = ConfigDict(extra="forbid")
     WIDTH: PositiveInt
     HEIGHT: PositiveInt
@@ -44,6 +49,7 @@ class ConfigModel(BaseModel):
     @field_validator("ENTRY", "EXIT", mode="before")
     @classmethod
     def parse_coord(cls, value: str) -> tuple[int, int]:
+        """Parse coordinates and convert them to (row, column) order."""
         if isinstance(value, str):
             parts = value.split(",")
             if len(parts) != 2:
@@ -55,10 +61,17 @@ class ConfigModel(BaseModel):
             return (y, x)  # stores as (row, col)
         return value
 
-    # PAGINA 8 do subject diz que entry deve ser diferente de exit
-    # E tambem considerei agora convencao do subject para x e y
+    @field_validator("PERFECT", mode="before")
+    @classmethod
+    def parse_perfect(cls, value: str) -> bool:
+    """Accept only 'True' or 'False' as boolean values."""
+    if value not in ("True", "False"):
+        raise ValueError("'PERFECT' must be 'True' or 'False'")
+    return value == "True"
+
     @model_validator(mode="after")
     def check_entry_exit(self) -> "ConfigModel":
+        """Validate maze endpoints and their compatibility with the 42 icon."""
         if self.ENTRY == self.EXIT:
             raise ValueError("'ENTRY' and 'EXIT' must be different")
         for coord in ("ENTRY", "EXIT"):
@@ -76,6 +89,7 @@ class ConfigModel(BaseModel):
 
 
 def is_readable_line(line: str) -> bool:
+    """Determine whether a configuration line contains a key-value pair."""
     line = line.strip()
     is_comment = line.startswith("#")
     if is_comment or not line:
@@ -91,6 +105,7 @@ def is_readable_line(line: str) -> bool:
 
 # talvez trocar isso para dar uma lista de duplicatas
 def find_duplicate(keys: list[str]) -> str | None:
+    """Return the first duplicated key, or None if all keys are unique."""
     seen = set()
     for key in keys:
         if key in seen:
@@ -101,6 +116,7 @@ def find_duplicate(keys: list[str]) -> str | None:
 
 
 def check_required_keys(config_dict: dict[str, str]) -> None:
+    """Raise an error if any required configuration key is missing."""
     REQUIRED_KEYS = (
             "WIDTH",
             "HEIGHT",
@@ -115,6 +131,7 @@ def check_required_keys(config_dict: dict[str, str]) -> None:
 
 
 def build_config_dict(config_file: str) -> dict[str, str]:
+    """Read a configuration file and return its key-value pairs."""
     with open(config_file, "r") as file:
         pairs = [
                     line.split("=")
@@ -131,10 +148,12 @@ def build_config_dict(config_file: str) -> dict[str, str]:
 
 
 def build_config(config_file: str) -> ConfigModel:
+    """Build and validate a configuration model from a file."""
     return ConfigModel.model_validate(build_config_dict(config_file))
 
 
 def choices(colors: tuple[str, ...]) -> str:
+    """Format the available colors as a numbered selection list."""
     result = ""
     for index, color in enumerate(colors):
         result += (f"{index} - {color}"
@@ -144,6 +163,7 @@ def choices(colors: tuple[str, ...]) -> str:
 
 
 def choose_colors() -> tuple[str, str]:
+    """Prompt the user to select wall and floor colors."""
     colors = (
         "yellow",
         "orange",
@@ -160,7 +180,6 @@ def choose_colors() -> tuple[str, str]:
                     f"{input_display}"
                     ).strip().lower())
     ]
-    # match ou deixar assim
     color_floor = colors[int(input(
                     "Select floor color\n"
                     f"{input_display}"

@@ -1,21 +1,16 @@
+"""Define the Cell class used to represent individual maze cells."""
+
 from .constants import DIRECTIONS
 
 
 class Cell:
-    """Define a 2D maze cell with its position and which walls are closed.
+    """Represent a 2D maze cell and its walls.
 
-    Think about that as a square:
-      ----
-      |  |
-      ----
+    Each cell is a square with four independently configurable walls.
     """
-    def __init__(self, row: int, col: int) -> None:
-        """Instantiate a new cell.
 
-        Args:
-            row: row-position of the cell (grows downwards).
-            col: column-position of the cell (grows to the right).
-        """
+    def __init__(self, row: int, col: int) -> None:
+        """Initialize a cell at the given row and column."""
         self.row = row
         self.col = col
         self.north = True
@@ -28,12 +23,11 @@ class Cell:
         self.in_path: bool = False
 
     def position(self) -> tuple[int, int]:
-        """Return the (row, col) position of the cell."""
+        """Return the cell's (row, column) coordinates."""
         return (self.row, self.col)
 
     def hex(self) -> str:
-        """
-        Return the hex digit that encodes the closed walls.
+        """Return the hexadecimal encoding of the cell's closed walls.
 
         Bits: north = 1, east = 2, south = 4, west = 8.
         """
@@ -44,7 +38,7 @@ class Cell:
             direction: tuple[int, int],
             state: bool
             ) -> None:
-        """Set the wall on the given side: True closes it, False opens it."""
+        """Set the wall corresponding to a direction as open or closed."""
         wall = next(w for w in DIRECTIONS.keys() if DIRECTIONS[w] == direction)
         setattr(self, wall, state)
 
@@ -53,5 +47,5 @@ class Cell:
         self.visited = True
 
     def is_deadend(self) -> bool:
-        """Return True if the cell has three or more closed walls."""
+        """Return True if the cell has at least three closed walls."""
         return self.north + self.east + self.south + self.west > 2

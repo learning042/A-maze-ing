@@ -1,3 +1,5 @@
+"""Expose the public classes, functions, and constants of the mazegen package."""
+
 from .cell import Cell
 from .maze_gen import (MazeGenerator,
                        DFSGenerator,

@@ -1,109 +1,245 @@
-# A-maze-ing
-_This project has been created as part of the 42 curriculum by tpinto-v, jlandeir._
+*This project has been created as part of the 42 curriculum by learning042.*
 
-# Description
+# A-Maze-ing
 
-A-Maze-ing is a project about creating a maze generator in Python that takes a configuration file, generatres a maze, that is perfect(with a single path between entrance and exit) or not and then it is written on a file the hexadecimal representation of the maze(bit 0 is for north, 1 is for east, 2 is for south, 3 is for west. So for instance 1100 means that west and south closed and 1010 means that west and east are closed). Also we represent visually the maze and do a solver. 
-## About our implementation
+A terminal maze generator and solver. It reads a small config file, builds a
+maze with one of three algorithms (animated in the terminal), writes it to a
+file in a compact hexadecimal format together with the shortest path from entry
+to exit, and then lets you play with the result in an interactive menu.
 
-### Config
-The config file has the following structure of KEY=VALUE pair per line:
+The generation logic lives in a standalone, reusable package called
+[`mazegen`](mazegen/README.md); `a_maze_ing.py` and `parsing.py` are just the
+command-line front-end built on top of it.
+
+## Description
+
+- **Algorithms:** DFS (recursive backtracker), Kruskal and Aldous-Broder.
+- **Perfect or imperfect mazes:** a perfect maze has exactly one path between
+  any two cells. An imperfect one has loops and several possible routes.
+- **"42" icon:** when the maze is at least 9x6, a 42 pattern made of fully
+  closed cells is drawn in the middle.
+- **Solver:** breadth-first search, so the path written to the output file is
+  always the shortest one. The search is animated too.
+- **Reproducible:** pass a `SEED` and you get the same maze every time.
+- **Interactive menu:** regenerate, show/hide the shortest path and change
+  wall/floor colours without restarting the program.
+
+## Instructions
+
+### Requirements
+
+- Python 3.10
+- [uv](https://docs.astral.sh/uv/) (default) **or** pip
+- A terminal with true-colour (24-bit) ANSI support and UTF-8
+
+### Install
+
+With uv (default):
+
+```bash
+make install
+```
+
+With pip:
+
+```bash
+make venv PKG_MANAGER=pip
+make install PKG_MANAGER=pip
+```
+
+`make install PKG_MANAGER=pip` runs `pip install -r requirements.txt` inside
+the `venv/` folder. The `mazegen` package is installed from the wheel in
+`mazegen/dist/`.
+
+### Run
+
+```bash
+make run                       # uses config.txt
+make run CONFIG_FILE=my.txt    # uses another config
+make run PKG_MANAGER=pip       # same thing, using the pip venv
+```
+
+or directly:
+
+```bash
+python a_maze_ing.py config.txt
+```
+
+### Other Makefile targets
+
+| Target             | What it does                                           |
+|--------------------|--------------------------------------------------------|
+| `make debug`       | Runs the program under `pdb`                           |
+| `make lint`        | `flake8` + `mypy` with the standard flags              |
+| `make lint-strict` | `flake8` + `mypy --strict`                             |
+| `make clean`       | Removes `__pycache__` and `.mypy_cache` folders        |
+| `make venv`        | Creates the virtualenv (pip mode only)                 |
+
+### Interactive menu
+
+After the maze is generated and solved you get:
 
 ```
+1. Re-generate a new maze
+2. Show / Hide the shortest path
+3. Change the maze colours
+4. Quit
+```
+
+`Ctrl+C` / `Ctrl+D` at the menu quits. `Ctrl+C` during an animation cancels it.
+
+## Configuration file
+
+One `KEY=VALUE` pair per line. Blank lines and lines starting with `#` are
+ignored. Spaces around `=` are allowed. Unknown keys, duplicated keys and
+malformed lines are rejected with an error message.
+
+| Key              | Required | Type / format          | Default | Description |
+|------------------|:--------:|------------------------|---------|-------------|
+| `WIDTH`          | yes      | positive integer       | -       | Number of columns |
+| `HEIGHT`         | yes      | positive integer       | -       | Number of rows |
+| `ENTRY`          | yes      | `x,y`                  | -       | Entry cell. `x` is the column, `y` the row, `0,0` is the top-left cell |
+| `EXIT`           | yes      | `x,y`                  | -       | Exit cell, same convention. Must differ from `ENTRY` |
+| `OUTPUT_FILE`    | yes      | path                   | -       | File where the maze is written |
+| `PERFECT`        | yes      | boolean                | -       | `True` for a perfect maze (one path only). Accepts `True/False`.|
+| `SEED`           | no       | integer                | random  | Seed for reproducible mazes |
+| `ALGORITHM`      | no       | `DFS`, `KRUSKAL`, `ALDOUS_BRODER` | `DFS` | Generation algorithm |
+| `FRAME_DURATION` | no       | positive float (s)     | `0.01`  | Delay between animation frames |
+| `HAS_42`         | no       | boolean                | `True`  | Draw the 42 icon (ignored if the maze is smaller than 9x6) |
+
+Rules checked at startup:
+
+- `ENTRY` and `EXIT` must be inside the maze and different from each other.
+- `ENTRY` and `EXIT` cannot be on a cell of the 42 icon.
+- All required keys must be present.
+
+Example (`config.txt`):
+
+```ini
 # Maze size
 WIDTH=15
-HEIGHT=15
+HEIGHT=10
 
-# Entry and exit
+# Entry and exit (x,y)
+ENTRY=14,9
+EXIT=0,0
+
+# Output
 OUTPUT_FILE=maze.txt
 
 # Perfect maze
-PERFECT=False
+PERFECT=True
 
-# Optional seed
+# Optional
 # SEED=42
-
-# Optional algorithm - Must be one of "DFS", "KRUSKAL" or "ALDOUS_BRODER"
-ALGORITHM=DFS
-
-# Optional frame duration
+# ALGORITHM=KRUSKAL
 # FRAME_DURATION=0.1
 ```
 
-Here there are all the available options, WIDTH, HEIGHT, OUTPUT_FILE, PERFECT have to be there, if they arent it will raise an error. The optional ones if not specified will have the value of the file above. All the parsing are made in parsing.py and it is done by using pydantic library which we check invalid values to the keys and some other functions that we used for disconsidering comments, dealing with duplicated keys=values, comments, invalid formating and so on.
+## Output file format
 
+```
+bd5539555157
+c3f96afff853
+...
+c7c5546c6c6e
 
-Before looking the structure of how we made the 
-### Fundamental Classes of the maze
+0,0
+11,7
+SESSSWSEENESSEESENESENESENNESS
+```
 
-First of all the most basic class that is used is the cell functions, It defines the cells of the maze. So, it must have a description if its in the 42_icon, if its walls are opened or not, its positioning, etc.
+1. **One line per row, one hex digit per cell.** Each digit encodes the closed
+   walls of the cell: `north = 1`, `east = 2`, `south = 4`, `west = 8`, added
+   together. `F` is a cell with four walls, `0` is a cell with none.
+2. An empty line.
+3. Entry coordinates as `x,y`.
+4. Exit coordinates as `x,y`.
+5. The shortest path from entry to exit, as a string of `N`, `E`, `S`, `W`.
 
-After creating it, we must have a class for the maze itself, then it will have the each cell in it(with its methods and classes), in our case by making a grid with those cells. Also, we need to implement methods that will be useful when using the algorithms for generating(like the method for editing wall directly from the maze object, the one for marking as visited(which is useful for other method that is also used in the solver, the one for ) and also when solving it(like the methods for returning the available cells, the one for returning the available moves that can be done from a certain place the cursor is when walking through the maze).
+## Algorithms
 
+| Algorithm | How it works | Result |
+|-----------|--------------|--------|
+| **DFS** (default) | Starts at the entry, repeatedly moves to a random unvisited neighbour, knocking the wall down. When stuck, backtracks using a stack. | Long, winding corridors with few branches. Fast. |
+| **Kruskal** | Shuffles every wall between neighbouring cells. A wall is removed only if the two cells are not yet connected, which is tracked with a disjoint-set (union-find) structure. | Many short dead ends, uniform look. |
+| **Aldous-Broder** | Random walk over the grid. Whenever the walk reaches a cell that was never visited, the wall it came through is removed. | Unbiased (every perfect maze is equally likely), but slow because the walk revisits cells a lot. |
 
-In order to see those classes you need to check the class Cell in cell.py and Maze on maze.py.
+All three produce a perfect maze. When `PERFECT=False`, a post-processing step
+(`Maze.pacman`) opens a wall next to every dead end, creating loops, and then
+closes walls again where that created wide open areas.
 
-### Color classes and functions
+**Why DFS is the default:** it is the fastest of the three, it always finishes in
+a number of steps proportional to the number of cells, and the long corridors
+make the animation and the shortest-path solution look good.
 
-For using rgb when painting the strings, we did a function called colorize_string, and with it we did the function render_maze. Basically, behind the hood, we use different characters to represent the maze(they are all defined in a enum defined on the constants.py) and then the function render_maze take this representation(that was taken from the get_graphical_view functino in the Maze class.  
+**Solver:** breadth-first search from the entry. Because every move has the same
+cost, the first time BFS reaches the exit it has found a shortest path.
 
-### Generator Algorithms 
+## Reusable code
 
-The algorithms that was used for generating the maze are in the next subsections. All those algorithms are garanted to be perfect, so we made a function called pacman() on the maze class that what it does is basically taking the maze, try to see cells that are deadend and are not in the 42 icon(deadends on the 42 icon are allowed), get the place that makes it being a deadend, edit the wall of it and open. All those generators and editions use the additional constant "frame_duration" on the config file, so we can visualize an animation of being edited. Also, because we are editing the maze in order to make it not perfect, we may create 2x2 and also things bigger like 2x3, 3x3, 3x2, etc. We get hid of it with the methods of fill_horizontal_holes() and fill_vertical_holes in order to follow the subject of the project.
+Everything in the [`mazegen`](mazegen/README.md) package is independent of the
+command-line interface and can be installed on its own:
 
-#### DFS (Depth-first search)
+- `MazeGenerator` (abstract) and `DFSGenerator`, `KruskalGenerator`,
+  `AldousBroderGenerator` - add your own algorithm by subclassing.
+- `Maze` and `Cell` - the data structure, with wall editing, neighbour lookup,
+  hex export and the solver.
+- `DisjointSet` - generic union-find with path compression.
+- `render_maze` / `colorize_string` - ANSI true-colour rendering.
 
-As the name says, it will try to go as deep as it can by a path, so the mazes that are generated by it tends to have long corridors. In our implementation, because the project asks to do everything randomly(actually, it is pseudorandom), It first looks to all available places you can go by your positioning, and then it goes randomly to this one, and then go to the next one, doing it until we get to a place we can't open more places, when it gets to that point, we go back to the previous place we were and do it again, and we keep doing the same process until there isnt any place we can go, i.e., our stack is empty(we did iteratively for not needing to deal with segfauls when the maze is too big). It always generate a perfect maze because going as dep as possible by hitting walls, when it gets one path to the ends, whenever a path gets to the last wall before the end... it wouldnt break it because you need to go to this cell behind the wall(in this case the end) ... and it was already visited, so it is not available to come... it was already poped in the code and marked as visited(feel free to see the code and check that).
+See [`mazegen/README.md`](mazegen/README.md) for usage and build instructions.
 
-#### Kruskal
+## Project structure
 
-This algorithm is basically, you have graphs(for instance) that are initially separated. Then you try to connect two vertex(in this case basically graphs initially), you connect it if it is possible(in our case, we only consider vertex that are adjacent.... neighbor cells). After connecting it you go to the next one then... but you only connect if it wont create a loop.
-In our case, we have a Disjoint set class which basically in the init, we make a list of items(cells in our case), each item is initially "connected" with itself(it is just a point). Then
-for make a union(merge) those cells, we have a method for it that basically makes the representator of one cell being the representator of the other one(so, we are basically connecting two cells and now both are a connected graph, in the same connected component. For finding the representant(the root), we basically go through the graph(vertex by vertex) until getting to the last one. We made a micro optimization that when doing the first find, we let the representant of the element being the root of this connected component("path"). In this way, just one time we go through all the vertex connected to it. It always create perfect mazes because whenever one try to connect to the path that solves the maze, it wont make it if it makes a loop,so it is not possible the start from the maze will have two paths because in this way there would be a cicle. 
+```
+.
+├── a_maze_ing.py        # entry point and interactive menu
+├── parsing.py           # config file parsing and validation (pydantic)
+├── config.txt           # example configuration
+├── Makefile
+├── pyproject.toml       # uv project
+├── requirements.txt     # same dependencies, for pip users
+└── mazegen/             # standalone, reusable package
+    ├── pyproject.toml
+    ├── README.md
+    ├── dist/            # built wheel / sdist
+    └── src/mazegen/
+        ├── __init__.py
+        ├── cell.py
+        ├── constants.py
+        ├── disjoint_set.py
+        ├── maze.py
+        ├── maze_gen.py
+        ├── render.py
+        ├── solve_maze.py
+        └── tuple_op.py
+```
 
+## Team and project management
 
-#### Aldous Broder
+<!-- TODO: fill this in with what actually happened. -->
 
+- **Roles:** _who did what_
+- **Planning:** _how you planned it and how the plan changed along the way_
+- **What worked well / what could be improved:** _..._
+- **Tools used:** `uv`, `flake8`, `mypy`, `pytest`, `pdb`, _..._
 
-Basically random walk but not This algorithm is basically , you start in a certain position(we choose being the start from the maze), then we mark it as visited and get all the remaining cells that were not visited. We then go to a random one again and do the same stuff, this process continue until all cells were visited. For similar reasons as before in the dfs, you cant break a second wall of the end.
+## Resources
 
-#### Reasons of choosing those algorithms
+- Jamis Buck, *Mazes for Programmers* (Pragmatic Bookshelf) and his
+  "Maze Generation" blog series.
+- [Maze generation algorithm - Wikipedia](https://en.wikipedia.org/wiki/Maze_generation_algorithm)
+- [Disjoint-set data structure - Wikipedia](https://en.wikipedia.org/wiki/Disjoint-set_data_structure)
+- [ANSI escape code - Wikipedia](https://en.wikipedia.org/wiki/ANSI_escape_code)
+  (cursor movement and 24-bit colours used by the renderer)
+- [Pydantic documentation](https://docs.pydantic.dev/)
+- [uv documentation](https://docs.astral.sh/uv/)
 
+### Use of AI
 
-We chose dfs because it is pretty simple and standard to implement. Then Aldous Broder was straghtforward to do and it is interesting because when we do dfs we have kind of a tendency of how the maze will look like(as said previously in the dfs section), meanwhile Aldous Broder let equiprobable any possible maze to be formed. Kruskal is very interesting because the implementation with disjoint sets.
+<!-- TODO: be specific and honest. Example below, edit it. -->
 
-# Instructions
-
-For testing our project you need to do those commands:
-
-make run - run the program(it will download the dependencies if it was not installed)
-make install - install all the depencencies
-make debug - lets you use pdb for debugging
-make clean - will remove all the pycache directories and .mypy_cache files
-make fclean - It will do the make clean command and then remove the venv you are using
-make lint - execute mypy with some flags asked in the subject and flake8. Also we added flags to ignore your virtual environment in this.
-make lint-strict - basically the same but now mypy has also the --strict flag.
-make venv - create a python virtual environment from the venv module
-
-You can change the venv name by using VENV_NAME=<name_you_want> in the command, if you want to use a python virtual environment from the venv module, the default is ".venv" file. By default you will use the uv which is a package manager(much faster than pip) and also comes with venv included. If you want to use pip, you need to use the commands with PKG_MANAGER=pip and use a python venv.
-
-To get the package that comes with everything that is needed for having a maze generator(the maze_gen.py, maze.py, ...) for using in your work, you can use pip install <name_of_.whl file.>(we recommend doing it inside a venv) or using uv you can do uv build --whell.
-
-The structure of the 
-
-
-# Contributions and about doing the project
-
-- jlandeir: DFS, Kruskal, Aldous Broder, first steps on cell, maze class and created Disjoint set class. Corrected some stuff on the Makefile. Let the standalone module. Did some changes on how to print the 
-
-- tpinto-v: Parsing, BFS,  helped in the DFS, make some changes on Kruskal(and its disjoint set class) and on Aldous Broder. First steps on the colorizing functions. Makefile. This readme.
-
-## Some details of both implementing the things
-
-Both worked on the other stuffs like the maze class, cell class, ... etc. It was basically time to time visualizing a better way to do like colorizing, we in the beginning were generating the maze in the char representation without colors and the pretty character we choose for the walls and everything else. Also in some point the type hint comming from our parser / config dictionary(before it was a dictionary and not a class) was kind of annoying and it was not so clean the code with it, so we had to change everything by using pydantic. As I pointed out about Aldous Broder, before it was too slow because it was yielding in the incorrect place, yielding not when change something on the maze... it was yielding everytime we iterates to try to change(not necessarily change). Discondering those things, it was kind of straightfoward some parts like, how we would use the classes and so on so we were able to anticipate mostly what we needed, just some stuff on the end like filling the maze for getting rid of 2x3,... , we just remembered about it when it appeared in our tests of not perfect mazes. 
-
-
-
-# Resources
-wikipedia pages for seeing algorithms
-
+AI was used for: _e.g. reviewing code, drafting documentation (this README and
+the docstrings), explaining algorithms_. Everything generated was read, tested
+and adjusted by the authors, who understand and can explain all of it.

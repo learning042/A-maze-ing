@@ -1,3 +1,5 @@
+"""Provide maze-solving and shortest-path reconstruction utilities."""
+
 from .maze import Maze
 from .constants import DIRECTIONS
 from .tuple_op import subtract_tuples
@@ -5,6 +7,7 @@ from typing import Generator
 
 
 def solve_maze(maze: Maze) -> Generator[None, None, None]:
+    """Solve a maze using breadth-first search, yielding during exploration."""
     maze.reset_path()
     maze.turn_all_cells_unvisited()
     start = maze.get_cell(*maze.start)
@@ -24,6 +27,7 @@ def solve_maze(maze: Maze) -> Generator[None, None, None]:
 
 
 def get_path(maze: Maze) -> str:
+    """Reconstruct the path from the start to the exit using parent links."""
     path = ""
     curr = maze.get_cell(*maze.end)
     curr.in_path = True

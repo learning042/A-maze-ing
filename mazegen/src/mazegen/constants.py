@@ -1,5 +1,4 @@
-"""Constants shared across the project."""
-
+"""Define shared constants, maze directions, colors, and cell representations."""
 
 from enum import Enum
 
@@ -42,6 +41,8 @@ ICON_42 = (
 
 
 class CellColorCharRepr(Enum):
+    """Define character representations for different cell states."""
+
     FLOOR = " "
     WALL = "█"
     CELL_42 = "#"

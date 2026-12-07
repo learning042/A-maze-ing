@@ -5,16 +5,20 @@ build-backend = "uv_build"
 [project]
 name = "mazegen"
 version = "1.0.0"
-description = ""
+description = "Generate, solve and render rectangular mazes in the terminal"
+readme = "README.md"
 authors = [
-    {name = "learning042",email = "individualthinking1403@gmail.com"}
+    {name = "tpinto-v",email = "tpinto-v@student.42lisboa.com"}
+    {name = "jlandeir",email = "jlandeir@student.42lisboa.com"},
 ]
 requires-python = ">=3.10,<3.11"
 dependencies = [
-	"mypy",
 	"flake8",
-	"pydantic"
+	"mypy"
 ]
+
+[dependency-groups]
+dev = []
 
 [tool.uv]
 package = true

@@ -1,3 +1,5 @@
+"""Implement maze generation algorithms and their common interface."""
+
 from .maze import Maze
 from abc import ABC, abstractmethod
 from collections.abc import Generator
@@ -15,11 +17,13 @@ import sys
 
 
 class MazeGenerator(ABC):
-    # que tal deixar generators sendo protect? o usuario nao deveria usar isso normalmente
+    """Define the common interface and creation process for maze generators."""
+
     @abstractmethod
     def generator(self,
                   maze: Maze,
                   ) -> Generator[Maze, None, Maze]:
+        """Generate a maze incrementally, yielding each intermediate state."""
         ...
 
     def creator(self,
@@ -34,6 +38,7 @@ class MazeGenerator(ABC):
                 is_perfect: bool = True,
                 seed: int | None = None
                 ) -> Maze | None:
+        """Create and animate a maze using the selected generation algorithm."""
         if width <= 0 or height <= 0:
             raise ValueError("Maze dimensions must be positive")
         for (name, (row, col)) in (("start", start), ("end", end)):
@@ -43,11 +48,6 @@ class MazeGenerator(ABC):
             raise ValueError("start and end must be different")
         if seed:
             random.seed(seed)
-        # Para mim, ambos sendo 0 seria ok mas se for um sendo nao nulo
-        # e outro sendo nao nulo, ai seria erro, oq acha???
-        # Precisamos testar aqui casos absurdos tipo o user usar o end nao sendo uma tupla ?
-        # Se sim ? deveriamos usar pydantic aqui e mudar essa classe, nao?
-        maze = Maze(width, height, end, start, wcolor, fcolor, frame_duration)
         if width < 9 or height < 6:
             has_42 = False
             print("Maze dimensions too small for 42 pattern", file=sys.stderr)
@@ -62,7 +62,7 @@ class MazeGenerator(ABC):
             raise ValueError("Start cannot be in 42 pattern")
         if maze.get_cell(*maze.end).is_42:
             raise ValueError("End cannot be in 42 pattern")
-        # limpa uma vez e esconde o cursor
+        # clean once and hide the cursor
         sys.stdout.write("\033[2J\033[?25l")
         for snapshot in self.generator(maze):
             frame = snapshot.get_graphical_view().replace("\n", "\n\r")
@@ -85,9 +85,12 @@ class MazeGenerator(ABC):
 
 
 class DFSGenerator(MazeGenerator):
+    """Generate mazes using depth-first search."""
+
     def generator(self,
                   maze: Maze,
                   ) -> Generator[Maze, None, Maze]:
+        """Generate a maze by exploring unvisited neighbors with a stack."""
         stack = [maze.get_cell(*maze.start)]
         maze.mark_visited(*maze.start)
         while stack:
@@ -105,9 +108,12 @@ class DFSGenerator(MazeGenerator):
 
 
 class KruskalGenerator(MazeGenerator):
+    """Generate mazes using Kruskal's algorithm."""
+
     def generator(self,
                   maze: Maze
                   ) -> Generator[Maze, None, Maze]:
+        """Generate a maze by connecting cells from distinct sets."""
         cell_set = DisjointSet([cell for row in maze.grid for cell in row])
         walls = maze.get_walls()
         while walls:
@@ -121,13 +127,13 @@ class KruskalGenerator(MazeGenerator):
         return maze
 
 
-# Aparentemente da para deixar melhor esse algoritmo
 class AldousBroderGenerator(MazeGenerator):
-    """Generate a maze with the Aldous-Broder random walk."""
+    """Generate mazes using the Aldous-Broder random walk."""
+
     def generator(self,
                   maze: Maze
                   ) -> Generator[Maze, None, Maze]:
-        """Walk randomly, opening a wall whenever an unvisited cell is hit."""
+        """Generate a maze by opening walls when visiting new cells."""
         maze.turn_all_cells_unvisited()
         maze.mark_visited(*maze.start)
         curr = maze.get_cell(*maze.start)

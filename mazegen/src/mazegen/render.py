@@ -1,3 +1,5 @@
+"""Provide ANSI color formatting and maze rendering utilities."""
+
 from .constants import CellColorCharRepr
 
 
@@ -8,7 +10,7 @@ def colorize_string(
         blue: int,
         is_background: bool = False
         ) -> str:
-    """Change the color of the text"""
+    """Apply an RGB foreground or background color to a string."""
     red = red % 256
     green = green % 256
     blue = blue % 256
@@ -24,7 +26,7 @@ def render_maze(
         rgb_floor: tuple[int, int, int],
         show_path: bool = True
         ) -> str:
-    """Change the color of wall, floor and 42 icon"""
+    """Render a maze representation using RGB colors for its elements."""
     result = ""
     red_wall, green_wall, blue_wall = rgb_wall
     red_floor, green_floor, blue_floor = rgb_floor
