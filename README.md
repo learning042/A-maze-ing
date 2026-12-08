@@ -63,12 +63,14 @@ With uv (default), the dependencies, including the `mazegen` package from the
 make install
 ```
 
-With pip:
+With pip (export `PKG_MANAGER=pip` once for the current shell session, or pass
+`PKG_MANAGER=pip` to individual `make` calls):
 
 ```
-make venv PKG_MANAGER=pip             # creates ./venv
-make install PKG_MANAGER=pip          # pip install -r requirements.txt
-make run PKG_MANAGER=pip              # use PKG_MANAGER=pip in every rule
+export PKG_MANAGER=pip
+make venv             # creates ./venv
+make install          # pip install -r requirements.txt
+make run              # runs using ./venv
 ```
 
 ### Makefile rules
@@ -83,7 +85,7 @@ make run PKG_MANAGER=pip              # use PKG_MANAGER=pip in every rule
 | `make lint-strict` | Run `flake8` and `mypy --strict`. |
 | `make venv` | Create the virtual environment `venv/` with the `venv` module (only with `PKG_MANAGER=pip`). |
 
-Variables you can override:
+Variables you can override (via `export VAR=value` or `make <rule> VAR=value`):
 
 ```
 make run CONFIG_FILE=my_config.txt          # another config file (default: config.txt)
@@ -257,20 +259,55 @@ specific to this project and are not part of it.
 The full documentation is in [`mazegen/README.md`](mazegen/README.md) and is
 also embedded in the package. A short version follows.
 
+### Why a wheel (`.whl`)?
+
+A wheel (`mazegen-1.0.0-py3-none-any.whl`) is a pre-built distribution format
+(PEP 427). Using a `.whl` instead of building from source every time:
+
+- Avoids invoking the build backend (`uv` / `setuptools` / `build`) on target
+  machines or CI/deployment steps where build tools may not be needed.
+- Makes installation faster and more predictable, including in offline or
+  air-gapped environments (copying a single `.whl` file).
+- Keeps a concrete artifact ready to install directly with `pip` or `uv`.
+
 ### Build and install
 
-The built package is `mazegen-1.0.0-py3-none-any.whl`, at the root of the
-repository. To install it in another project:
+The pre-built wheel is `mazegen-1.0.0-py3-none-any.whl` at the root of the
+repository.
+
+#### Installing the package
+
+From the built wheel:
 
 ```
 pip install ./mazegen-1.0.0-py3-none-any.whl
 ```
 
-To build it again from the sources (it needs [uv](https://docs.astral.sh/uv/)):
+Or directly from the `mazegen/` source directory:
 
 ```
-uv build mazegen --wheel --out-dir .
+pip install ./mazegen
+# or in editable mode during development:
+pip install -e ./mazegen
 ```
+
+#### Building the wheel
+
+You can build from the repository root or from inside `mazegen/` by passing
+the target path:
+
+```
+# From the repository root with uv
+uv build mazegen --wheel --out-dir .
+
+# From outside or inside mazegen/ with pip wheel or python -m build
+pip wheel --no-deps ./mazegen -w dist/
+python -m build --wheel ./mazegen --outdir dist/
+```
+
+Passing a local path (such as `.` or `./mazegen` or `/path/to/mazegen`) builds
+from local source files; passing a package name (e.g. `mazegen`) looks up that
+package in the configured index (such as PyPI) rather than local source edits.
 
 ### Basic example
 

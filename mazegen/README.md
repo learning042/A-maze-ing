@@ -11,24 +11,63 @@ jlandeir, and is meant to be reused in other projects.
 - No dependencies (standard library only)
 - Typed (`py.typed`): works with mypy
 
+## Why a `.whl` (wheel)?
+
+A wheel (`.whl`) is the standard built-package format for Python (PEP 427):
+
+- **Faster & self-contained installs:** Target environments do not need to run
+  the build backend (`uv build`, `python -m build`, or `pip wheel`) every
+  time they install `mazegen`.
+- **Easy sharing & offline use:** A single `.whl` file can be copied, attached,
+  or referenced locally without needing network access to a package index.
+- **Drop-in compatibility:** Works directly with `pip install`, `uv add` /
+  `uv pip install`, and `requirements.txt`.
+
 ## Installation
 
-From the wheel (it is at the root of the A-Maze-ing repository):
+You can install `mazegen` either from the **built wheel (`.whl`)** or
+**directly from source**.
+
+### Using the wheel (`.whl`)
+
+From the built wheel at the root of the A-Maze-ing repository:
 
 ```
 pip install ./mazegen-1.0.0-py3-none-any.whl
 ```
 
-With uv:
+With `uv`:
 
 ```
 uv add ./mazegen-1.0.0-py3-none-any.whl
+# or into the current environment with uv pip:
+uv pip install ./mazegen-1.0.0-py3-none-any.whl
 ```
 
 In a `requirements.txt`:
 
 ```
 ./mazegen-1.0.0-py3-none-any.whl
+```
+
+### Using directly from source
+
+From the `mazegen/` directory or passing its path from outside:
+
+```
+pip install ./mazegen
+# or from inside mazegen/:
+pip install .
+# editable install for active development:
+pip install -e ./mazegen
+```
+
+With `uv`:
+
+```
+uv add ./mazegen
+# or editable:
+uv add --editable ./mazegen
 ```
 
 ## Quick start
@@ -192,13 +231,28 @@ The solver is in `mazegen.solve_maze` (`solve_maze`, `get_path`).
 
 ## Building from the sources
 
-The package is built with [uv](https://docs.astral.sh/uv/) from this folder:
+You can build a wheel (`.whl`) either from inside `mazegen/` or from outside by
+passing the path to the folder (e.g. `./mazegen` or `/path/to/mazegen`):
 
 ```
+# With uv (inside mazegen/ or passing ./mazegen from outside)
 uv build --wheel
+uv build ./mazegen --wheel
+
+# With pip wheel
+pip wheel --no-deps . -w dist/
+pip wheel --no-deps ./mazegen -w dist/
+
+# With python -m build (requires: pip install build)
+python -m build --wheel
+python -m build --wheel ./mazegen
 ```
 
-It creates `dist/mazegen-1.0.0-py3-none-any.whl`.
+By default, these commands write `mazegen-1.0.0-py3-none-any.whl` to `dist/`
+(or to another directory if you pass `--out-dir` / `-w` / `--outdir`). Passing a
+path (such as `.`, `./mazegen`, or `/path/to/mazegen`) builds from local source
+files; passing a bare package name instead resolves from a package index rather
+than local edits.
 
 ## License
 
