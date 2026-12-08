@@ -1,4 +1,21 @@
-"""Provide ANSI color formatting and maze rendering utilities."""
+"""
+Provide ANSI color formatting and maze rendering utilities.
+
+Copyright (C) 2026  Thiago Vieira | Jorge Miranda
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>
+"""
 
 from .constants import CellColorCharRepr
 
@@ -10,7 +27,18 @@ def colorize_string(
         blue: int,
         is_background: bool = False
         ) -> str:
-    """Apply an RGB foreground or background color to a string."""
+    """Wrap a string in a 24-bit ANSI color sequence.
+
+    Args:
+        text: String to color.
+        red: Red channel, taken modulo 256.
+        green: Green channel, taken modulo 256.
+        blue: Blue channel, taken modulo 256.
+        is_background: Color the background instead of the text.
+
+    Returns:
+        The text between the color sequence and a reset sequence.
+    """
     red = red % 256
     green = green % 256
     blue = blue % 256
@@ -26,7 +54,17 @@ def render_maze(
         rgb_floor: tuple[int, int, int],
         show_path: bool = True
         ) -> str:
-    """Render a maze representation using RGB colors for its elements."""
+    """Color a maze drawing for the terminal.
+
+    Args:
+        maze_representation: Drawing from Maze.get_graphical_view().
+        rgb_wall: Wall color as an (r, g, b) tuple.
+        rgb_floor: Floor color as an (r, g, b) tuple.
+        show_path: If False, draw path cells as plain floor.
+
+    Returns:
+        The drawing with ANSI color sequences.
+    """
     result = ""
     red_wall, green_wall, blue_wall = rgb_wall
     red_floor, green_floor, blue_floor = rgb_floor

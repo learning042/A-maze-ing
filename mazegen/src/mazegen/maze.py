@@ -1,3 +1,22 @@
+"""
+Define the Maze class.
+
+Copyright (C) 2026  Thiago Vieira | Jorge Miranda
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>
+"""
+
 from .cell import Cell
 from .tuple_op import sum_tuples, subtract_tuples
 from typing import Generator, IO, TextIO
@@ -10,7 +29,18 @@ from .constants import NORTH, EAST, SOUTH, WEST, DIRECTIONS, COLORS, ICON_42
 
 
 class Maze:
-    """Defines the maze"""
+    """Represent a rectangular maze as a grid of cells.
+
+    Attributes:
+        width: Number of columns.
+        height: Number of rows.
+        grid: List of rows, each one a list of Cell objects.
+        start: Entry cell as (row, column).
+        end: Exit cell as (row, column).
+        wcolor: Wall color as an (r, g, b) tuple.
+        fcolor: Floor color as an (r, g, b) tuple.
+        frame_duration: Seconds between animation frames.
+    """
     def __init__(self,
                  width: int,
                  height: int,
@@ -20,21 +50,16 @@ class Maze:
                  fcolor: tuple[int, int, int] = COLORS["blue"],
                  frame_duration: float = 0.001
                  ) -> None:
-        """
-        Instantiate a new maze.
+        """Create a maze with every wall closed.
 
         Args:
-            width : width of the maze in cell-side unit
-            height : height of the maze int cell-side unit
-            end: where finishes solving the maze
-            start: where start solving the maze
-            grid : list of lists where each list has a cell object for each
-                        line of the maze
-            wcolor: Wall color
-            fcolor: floor color
-            frame_duration: Duration of each frame when
-                        doing changes on the maze.
-
+            width: Number of columns.
+            height: Number of rows.
+            end: Exit cell as (row, column).
+            start: Entry cell as (row, column).
+            wcolor: Wall color as an (r, g, b) tuple.
+            fcolor: Floor color as an (r, g, b) tuple.
+            frame_duration: Seconds between animation frames.
         """
         self.width = width
         self.height = height
@@ -56,6 +81,25 @@ class Maze:
         append: bool = False,
         solving_animation: bool = False
      ) -> None:
+        """Solve the maze and write it with its endpoints and shortest path.
+
+        The output is one line per row with the requested attribute of each
+        cell, an empty line, the entry and exit as "x,y" and the path.
+
+        Args:
+            attribute: Name of a Cell attribute or zero-argument method, such
+                as "hex".
+            filename: Output file, or None to write to standard output.
+            clear: Truncate the output before writing. Meant for files.
+            append: Open the file in append mode instead of overwriting it.
+            solving_animation: Draw the search in the terminal as it runs.
+
+        Returns:
+            None.
+
+        Raises:
+            SystemExit: If the output file cannot be opened.
+        """
 
         from .solve_maze import solve_maze, get_path
         mode = "a" if append else "w"
@@ -79,7 +123,6 @@ class Maze:
                         value = value()
                     print(value, file=f, end="")
                 print(file=f)
-            # troquei 1 por 0 e 0 por 1 para ficar igual o subject
             print(f"\n{self.start[1]},{self.start[0]}", file=f)
             print(f"{self.end[1]},{self.end[0]}", file=f)
             wcolor = self.wcolor
@@ -94,14 +137,28 @@ class Maze:
             self.turn_all_cells_unvisited()
 
     def mark_visited(self, row: int, column: int) -> None:
-        """Mark a cell in a certain row and column as visited"""
+        """Mark the cell at the given coordinates as visited.
+
+        Args:
+            row: Row of the cell.
+            column: Column of the cell.
+
+        Returns:
+            None.
+        """
         cell = self.grid[row][column]
         cell.mark_visited()
 
     def return_available_neighbors(self, cell: Cell) -> list[Cell]:
-        """
-        Return the available (not visited and possible to visit)
-        cells around the given cell.
+        """List the adjacent cells that can still be carved into.
+
+        Walls are ignored.
+
+        Args:
+            cell: Cell whose neighbors are examined.
+
+        Returns:
+            Unvisited neighbors that are not part of the 42 icon.
         """
         position = cell.position()
         not_visited: list[Cell] = []
@@ -118,6 +175,14 @@ class Maze:
         return not_visited
 
     def return_available_moves(self, cell: Cell) -> list[Cell]:
+        """List the cells that can be reached in one step.
+
+        Args:
+            cell: Cell to move from.
+
+        Returns:
+            Unvisited, non-42 neighbors with no wall between them and cell.
+        """
         position = cell.position()
         not_visited: list[Cell] = []
         for direction in (NORTH, EAST, SOUTH, WEST):
@@ -138,11 +203,35 @@ class Maze:
         return not_visited
 
     def get_cell(self, row: int, column: int) -> Cell:
-        """Return a cell in a specific row and column"""
+        """Return the cell at the given coordinates.
+
+        Args:
+            row: Row of the cell.
+            column: Column of the cell.
+
+        Returns:
+            The cell at (row, column).
+
+        Raises:
+            IndexError: If an index is beyond the grid. Negative indexes count
+                from the end, as in any list.
+        """
         return self.grid[row][column]
 
     def edit_wall(self, curr_cell: Cell, next_cell: Cell, state: bool) -> None:
-        """Edit the wall,i.e., break or build it"""
+        """Open or close the wall shared by two adjacent cells.
+
+        Args:
+            curr_cell: One of the two cells.
+            next_cell: A cell orthogonally adjacent to curr_cell.
+            state: True to close the wall, False to open it.
+
+        Returns:
+            None.
+
+        Raises:
+            StopIteration: If the cells are not adjacent.
+        """
         curr_pos = curr_cell.position()
         next_pos = next_cell.position()
         curr_cell.edit_wall_from_cell(
@@ -155,6 +244,16 @@ class Maze:
                                      )
 
     def get_graphical_view(self) -> str:
+        """Build the uncolored text drawing of the maze.
+
+        Besides walls and spaces, the drawing uses marker characters for the
+        start, end, path, visited cells and 42 icon, which render_maze()
+        turns into colors.
+
+        Returns:
+            The drawing, with lines separated by newlines.
+        """
+
         maze_representation = "██" + "█████" * self.width + "\n"
         start = self.get_cell(*self.start)
         end = self.get_cell(*self.end)
@@ -222,6 +321,13 @@ class Maze:
         return maze_representation
 
     def add_42icon(self) -> None:
+        """Flag the cells that form the 42 icon in the middle of the maze.
+
+        The maze must be at least as large as the icon.
+
+        Returns:
+            None.
+        """
         row_origin, col_origin = icon_42_origin(self.height, self.width)
         icon_width = len(ICON_42[0])
         icon_height = len(ICON_42)
@@ -234,20 +340,46 @@ class Maze:
                     ).is_42 = True
 
     def turn_all_cells_unvisited(self) -> None:
-        """Mark all the cells of the maze as unvisited"""
+        """Mark every cell of the maze as unvisited.
+
+        Returns:
+            None.
+        """
         for row in self.grid:
             for cell in row:
                 cell.visited = False
 
     def reset_path(self) -> None:
-        """Removes the stored path in the maze."""
+        """Remove every cell from the stored path.
+
+        Returns:
+            None.
+        """
         for row in self.grid:
             for cell in row:
                 cell.in_path = False
 
-    # falar sobre isso
     def pacman(self, pacman_animation: bool = True) -> None:
+        """Turn the maze into a non-perfect one with loops.
+
+        Open a wall in dead ends where possible, then close walls again to
+        break up large open areas.
+
+        Args:
+            pacman_animation: Draw each change in the terminal.
+
+        Returns:
+            None.
+        """
         def fill_horizontal_holes(maze: Maze) -> Generator[None, None, None]:
+            """Close walls inside open areas that extend horizontally.
+
+            Args:
+                maze: Maze to modify.
+
+            Yields:
+                None, after each wall is closed.
+            """
             for i in range(maze.height):
                 for j in range(maze.width):
                     hor = 0
@@ -269,6 +401,14 @@ class Maze:
                             yield
 
         def fill_vertical_holes(maze: Maze) -> Generator[None, None, None]:
+            """Close walls inside open areas that extend vertically.
+
+            Args:
+                maze: Maze to modify.
+
+            Yields:
+                None, after each wall is closed.
+            """
             for j in range(maze.width):
                 for i in range(maze.height):
                     ver = 0
@@ -321,8 +461,15 @@ class Maze:
                 except KeyboardInterrupt:
                     pass
 
-    # dava para usar logo o metodo is_deadend
     def get_deadend_pos(self, cell: Cell) -> list[Cell]:
+        """List the neighbors that a wall of the cell could be opened towards.
+
+        Args:
+            cell: Cell to examine, usually a dead end.
+
+        Returns:
+            Non-42 neighbors separated from cell by a closed wall.
+        """
         position = cell.position()
         deadends: list[Cell] = []
         for direction in DIRECTIONS.keys():
@@ -338,8 +485,13 @@ class Maze:
         return deadends
 
     def get_walls(self) -> list[list[Cell]]:
-        """
-        Return a list of walls, i.e. a list of a list of cell and its neighbor
+        """List the candidate walls between pairs of neighboring cells.
+
+        Each wall appears once. The second cell of a pair is never visited or
+        part of the 42 icon, but the first one may be.
+
+        Returns:
+            A list of [cell, neighbor] pairs.
         """
         walls: list[list[Cell]] = []
         for row in self.grid:
@@ -356,6 +508,14 @@ def icon_42_origin(
         height: int,
         width: int
         ) -> tuple[int, int]:
-    """Return the position (row, column) of the top left corner of the 42 icon
+    """Locate the top left corner of the centered 42 icon.
+
+    Args:
+        height: Maze height in cells.
+        width: Maze width in cells.
+
+    Returns:
+        The corner as (row, column). A value is negative if the maze is
+        smaller than the icon in that dimension.
     """
     return ((height - len(ICON_42)) // 2, (width - len(ICON_42[0])) // 2)

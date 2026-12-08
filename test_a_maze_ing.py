@@ -11,6 +11,22 @@ checks do not depend on the internals of the project.
 
 Coordinates: ``ENTRY``/``EXIT`` and the output file use ``x,y`` (column,
 row), while ``creator()`` and ``Maze`` take ``(row, col)``.
+
+Copyright (C) 2026  Thiago Vieira | Jorge Miranda
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>
+
 """
 
 import os
@@ -621,10 +637,21 @@ def test_invalid_values(tmp_path: Path, key: str, value: str) -> None:
         build_config(str(write_config(tmp_path, **{key: value})))
 
 
-@pytest.mark.parametrize("value", ["True", "false", "yes", "no", "1", "0"])
-def test_perfect_accepts_text_booleans(tmp_path: Path, value: str) -> None:
-    """PERFECT accepts the usual textual booleans."""
-    build_config(str(write_config(tmp_path, PERFECT=value)))
+@pytest.mark.parametrize("value, expected", [("True", True), ("False", False)])
+def test_perfect_accepts_python_booleans(
+    tmp_path: Path, value: str, expected: bool
+) -> None:
+    """PERFECT accepts only 'True' and 'False' (exact case)."""
+    config = build_config(str(write_config(tmp_path, PERFECT=value)))
+    assert config.PERFECT is expected
+
+
+@pytest.mark.parametrize("value", ["true", "false", "yes", "no", "1", "0"])
+def test_perfect_rejects_other_text_booleans(tmp_path: Path, value: str
+                                             ) -> None:
+    """Any other textual boolean is invalid."""
+    with pytest.raises(ValueError):  # use your project's exception type
+        build_config(str(write_config(tmp_path, PERFECT=value)))
 
 
 def test_entry_inside_42_is_refused(tmp_path: Path) -> None:

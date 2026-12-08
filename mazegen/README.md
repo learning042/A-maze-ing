@@ -9,7 +9,23 @@ jlandeir, and is meant to be reused in other projects.
 
 - Python 3.10 or later
 - No dependencies (standard library only)
-- Typed (`py.typed`): works with mypy
+
+## Table of contents
+
+- [Why a `.whl` (wheel)?](#why-a-whl-wheel)
+- [Installation](#installation)
+  - [Using the wheel (`.whl`)](#using-the-wheel-whl)
+  - [Using directly from source](#using-directly-from-source)
+- [Quick start](#quick-start)
+- [Generating a maze](#generating-a-maze)
+- [Accessing the maze](#accessing-the-maze)
+  - [Writing the maze](#writing-the-maze)
+- [Solving](#solving)
+- [Drawing in the terminal](#drawing-in-the-terminal)
+- [Public API](#public-api)
+- [Notes](#notes)
+- [Building from the sources](#building-from-the-sources)
+- [License](#license)
 
 ## Why a `.whl` (wheel)?
 
@@ -22,6 +38,8 @@ A wheel (`.whl`) is the standard built-package format for Python (PEP 427):
   or referenced locally without needing network access to a package index.
 - **Drop-in compatibility:** Works directly with `pip install`, `uv add` /
   `uv pip install`, and `requirements.txt`.
+
+[↑ Back to table of contents](#table-of-contents)
 
 ## Installation
 
@@ -70,6 +88,8 @@ uv add ./mazegen
 uv add --editable ./mazegen
 ```
 
+[↑ Back to table of contents](#table-of-contents)
+
 ## Quick start
 
 ```python
@@ -94,6 +114,8 @@ print(get_path(maze))        # shortest path, e.g. "SSEENE..."
 
 `creator()` shows the generation animation in the terminal and clears the screen
 when it ends (see [Notes](#notes)).
+
+[↑ Back to table of contents](#table-of-contents)
 
 ## Generating a maze
 
@@ -123,7 +145,7 @@ creator(width, height, end, start=(0, 0), wcolor=COLORS["yellow"],
 | `fcolor` | Floor colour, an `(r, g, b)` tuple. |
 | `has_42` | Draw the "42" pattern with fully closed cells. It is dropped, with a message on `stderr`, if `width < 9` or `height < 6`. |
 | `frame_duration` | Seconds between the frames of the animation. |
-| `is_perfect` | `True`: exactly one path between any two cells. `False`: dead-ends are opened to create loops, and open areas of 3x3 or more are closed again. |
+| `is_perfect` | `True`: exactly one path between any two cells. `False`: dead-ends are opened to create loops, and open areas bigger than 2x2 are closed again. |
 | `seed` | Integer seed. The same seed and parameters give the same maze. `None`: random. |
 
 It returns a `Maze`, or `None` if the generation was interrupted with Ctrl+C. It
@@ -133,6 +155,8 @@ pattern.
 
 Every maze has walls on its borders, coherent walls between neighbours (a wall
 is always closed or open on both sides) and every non-42 cell is reachable.
+
+[↑ Back to table of contents](#table-of-contents)
 
 ## Accessing the maze
 
@@ -176,6 +200,8 @@ maze.show("hex", "maze.txt")  # to a file
 maze.show("hex")              # to the terminal
 ```
 
+[↑ Back to table of contents](#table-of-contents)
+
 ## Solving
 
 ```python
@@ -190,6 +216,8 @@ path = get_path(maze)         # "ESSWN..." from start to end
 search while it runs. After `get_path()`, the cells of the shortest path have
 `cell.in_path == True`.
 
+[↑ Back to table of contents](#table-of-contents)
+
 ## Drawing in the terminal
 
 ```python
@@ -202,6 +230,8 @@ print(render_maze(view, maze.wcolor, maze.fcolor, show_path=True))
 `render_maze()` turns the text drawing of `get_graphical_view()` into ANSI 24-bit
 colours. `maze.wcolor` and `maze.fcolor` can be changed at any time, and
 `COLORS` has some ready-made colours (`"red"`, `"green"`, `"purple"`, ...).
+
+[↑ Back to table of contents](#table-of-contents)
 
 ## Public API
 
@@ -219,6 +249,8 @@ Everything below can be imported from `mazegen`:
 
 The solver is in `mazegen.solve_maze` (`solve_maze`, `get_path`).
 
+[↑ Back to table of contents](#table-of-contents)
+
 ## Notes
 
 - `creator()` prints the generation animation in the terminal, hides the cursor
@@ -228,6 +260,8 @@ The solver is in `mazegen.solve_maze` (`solve_maze`, `get_path`).
   state of Python's `random` module.
 - Passing `is_perfect=False` removes most dead-ends. The ones that are closed in
   by the border or by the 42 pattern cannot be removed.
+
+[↑ Back to table of contents](#table-of-contents)
 
 ## Building from the sources
 
@@ -254,6 +288,10 @@ path (such as `.`, `./mazegen`, or `/path/to/mazegen`) builds from local source
 files; passing a bare package name instead resolves from a package index rather
 than local edits.
 
+[↑ Back to table of contents](#table-of-contents)
+
 ## License
 
-See `LICENSE.md` at the root of the A-Maze-ing repository.
+See `LICENSE.md` at the root of the mazegen package.
+
+[↑ Back to table of contents](#table-of-contents)

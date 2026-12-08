@@ -2,6 +2,40 @@
 
 # A-Maze-ing
 
+## Table of contents
+
+- [Description](#description)
+- [Project structure](#project-structure)
+- [Instructions](#instructions)
+  - [Requirements](#requirements)
+  - [Installation](#installation)
+  - [Makefile rules](#makefile-rules)
+  - [Running](#running)
+  - [Tests](#tests)
+- [Configuration file](#configuration-file)
+- [Output file format](#output-file-format)
+- [Visual representation](#visual-representation)
+- [Maze generation algorithms](#maze-generation-algorithms)
+  - [DFS (depth-first search)](#dfs-depth-first-search)
+  - [Kruskal](#kruskal)
+  - [Aldous-Broder](#aldous-broder)
+  - [Non-perfect mazes](#non-perfect-mazes)
+  - [Why these algorithms](#why-these-algorithms)
+- [Reusable module](#reusable-module)
+  - [Why a wheel (`.whl`)?](#why-a-wheel-whl)
+  - [Build and install](#build-and-install)
+  - [Basic example](#basic-example)
+  - [Accessing the maze and a solution](#accessing-the-maze-and-a-solution)
+- [Team and project management](#team-and-project-management)
+  - [Roles](#roles)
+  - [Planning and how it evolved](#planning-and-how-it-evolved)
+  - [What worked well and what could be improved](#what-worked-well-and-what-could-be-improved)
+  - [Tools](#tools)
+- [Resources](#resources)
+  - [Use of AI](#use-of-ai)
+- [License](#license)
+
+
 ## Description
 
 A-Maze-ing is a maze generator written in Python. It reads a configuration
@@ -15,7 +49,7 @@ it in the terminal with an interactive menu.
   Every cell is reachable, there are loops (several independent routes) and
   dead-ends are removed whenever possible.
 - In both modes the maze has walls on its external borders, coherent walls
-  between neighbouring cells, no open area as wide as 3x3, and a "42" pattern
+  between neighbouring cells, no open area bigger than 2x2, and a "42" pattern
   made of fully closed cells (omitted, with an error message, if the maze is
   too small).
 
@@ -27,6 +61,8 @@ The generation logic lives in a standalone, pip-installable package called
 **`mazegen`** (see [Reusable module](#reusable-module)). The program in this
 repository (`a_maze_ing.py`) is one user of that package.
 
+[↑ Back to table of contents](#table-of-contents)
+
 ## Project structure
 
 ```
@@ -37,7 +73,8 @@ repository (`a_maze_ing.py`) is one user of that package.
 ├── Makefile
 ├── pyproject.toml                    the application (depends on mazegen)
 ├── requirements.txt                  dependencies for pip users
-├── mazegen-1.0.0-py3-none-any.whl    built reusable package
+├── mazegen-1.0.0-py3-none-any.whl    built reusable wheel package
+├── mazegen-1.0.0.tar.gz              built reusable tar.gz package
 ├── LICENSE.md
 ├── README.md
 └── mazegen/                          source of the reusable package
@@ -46,6 +83,8 @@ repository (`a_maze_ing.py`) is one user of that package.
     └── src/mazegen/                  cell, maze, maze_gen, disjoint_set,
                                       solve_maze, render, constants, tuple_op
 ```
+
+[↑ Back to table of contents](#table-of-contents)
 
 ## Instructions
 
@@ -107,12 +146,13 @@ and exits with status 1.
 ### Tests
 
 The test suite (`test_a_maze_ing.py`) checks the generators through the output
-file, with the rules of the subject, and also runs `maze_analyzer.py`, the
-analysis script provided with the subject:
+file, with the rules of the subject:
 
 ```
 uv run pytest -q            # or: python -m pytest -q
 ```
+
+[↑ Back to table of contents](#table-of-contents)
 
 ## Configuration file
 
@@ -124,27 +164,30 @@ Example (this is the default `config.txt`):
 
 ```
 # Maze size
-WIDTH=20
-HEIGHT=15
+WIDTH=15
+HEIGHT=10
 
-# Entry and exit, as x,y (x = column, y = row)
-ENTRY=0,0
-EXIT=19,14
+# Entry and exit
+ENTRY=14,9
+EXIT=0,0
 
 # Output
 OUTPUT_FILE=maze.txt
 
 # Perfect maze
-PERFECT=False
+PERFECT=True
 
 # Optional seed
 # SEED=42
 
-# Optional algorithm: DFS, KRUSKAL or ALDOUS_BRODER
-ALGORITHM=DFS
+# Optional algorithm - Must be one of "DFS", "KRUSKAL" or "ALDOUS_BRODER"
+# ALGORITHM=KRUSKAL
 
-# Optional frame duration (seconds) of the animations
-# FRAME_DURATION=0.01
+# Optional frame duration
+# FRAME_DURATION=0.1
+
+# Optional 42 pattern
+# HAS_42=False
 ```
 
 | Key | Required | Description |
@@ -154,11 +197,13 @@ ALGORITHM=DFS
 | `ENTRY` | yes | Entry coordinates `x,y`. Must be inside the maze and not in the 42 pattern. |
 | `EXIT` | yes | Exit coordinates `x,y`. Must be inside the maze, different from `ENTRY` and not in the 42 pattern. |
 | `OUTPUT_FILE` | yes | Path of the output file. |
-| `PERFECT` | yes | `True` or `False` (pydantic also accepts `yes/no`, `1/0`, `true/false`, any case). |
+| `PERFECT` | yes | `True` or `False` (case-sensitive: no other value is accepted). |
 | `SEED` | no | Integer seed for reproducible mazes. If omitted, a random seed is used. |
 | `ALGORITHM` | no | `DFS` (default), `KRUSKAL` or `ALDOUS_BRODER`. |
-| `HAS_42` | no | `True` (default) or `False`. Forced to `False` when `WIDTH < 9` or `HEIGHT < 6`; an error message is then printed. |
 | `FRAME_DURATION` | no | Seconds between animation frames. Positive float, default `0.01`. |
+| `HAS_42` | no | `True` (default) or `False`. Forced to `False` when `WIDTH < 9` or `HEIGHT < 6`; an error message is then printed. |
+
+[↑ Back to table of contents](#table-of-contents)
 
 ## Output file format
 
@@ -181,6 +226,8 @@ line and three lines: the entry coordinates, the exit coordinates (both as
 The output can be checked with the `maze_analyzer.py` script provided with the
 subject.
 
+[↑ Back to table of contents](#table-of-contents)
+
 ## Visual representation
 
 The maze is drawn in the terminal with ANSI 24-bit colours (walls, floor, entry,
@@ -191,6 +238,8 @@ animated. After the maze is shown, a menu offers:
 2. Show / Hide the shortest path
 3. Change the maze colours (wall and floor)
 4. Quit
+
+[↑ Back to table of contents](#table-of-contents)
 
 ## Maze generation algorithms
 
@@ -239,13 +288,15 @@ When `PERFECT=False` the perfect maze is post-processed by `Maze.pacman()`:
 every dead-end (outside the 42 pattern) gets one of its walls opened, which
 creates loops. Opening walls can create wide open areas, so
 `fill_horizontal_holes()` and `fill_vertical_holes()` close walls again to
-avoid open areas of 3x3 or more.
+avoid open areas bigger than 2x2.
 
 ### Why these algorithms
 
 DFS is simple and standard. Aldous-Broder is easy to write and, unlike DFS,
 does not favour any kind of maze (uniform spanning trees). Kruskal is
 interesting because of the disjoint-set structure.
+
+[↑ Back to table of contents](#table-of-contents)
 
 ## Reusable module
 
@@ -347,6 +398,8 @@ maze.show("hex", "maze.txt")               # writes the output file format
 
 The grid itself is `maze.grid[row][col]`, a list of lists of `Cell`.
 
+[↑ Back to table of contents](#table-of-contents)
+
 ## Team and project management
 
 ### Roles
@@ -371,9 +424,9 @@ straightforward, and they mostly were. What changed along the way:
   replaced it with a pydantic model.
 - Aldous-Broder was too slow at first because it yielded at every step of the
   walk instead of only when a wall changed.
-- The "no 3x3 open area" rule only came back to us when we tested non-perfect
-  mazes, which is why `fill_horizontal_holes()` and `fill_vertical_holes()`
-  were added late.
+- The "no open area bigger than 2x2" rule only came back to us when we tested
+  non-perfect mazes, which is why `fill_horizontal_holes()` and
+  `fill_vertical_holes()` were added late.
 - The generation code started next to the program and was later moved into the
   `mazegen` package, so it could be built as a wheel and reused.
 
@@ -391,6 +444,8 @@ straightforward, and they mostly were. What changed along the way:
 Git and GitHub, uv, pydantic, mypy, flake8, pytest and `pdb` (through the
 Makefile).
 
+[↑ Back to table of contents](#table-of-contents)
+
 ## Resources
 
 - [Maze generation algorithm (Wikipedia)](https://en.wikipedia.org/wiki/Maze_generation_algorithm)
@@ -406,4 +461,13 @@ Makefile).
 
 <!-- TODO: confirm and adapt, jlandeir must add his own use. -->
 LLM (Claude) was used to review the code and find bugs, to explain the PEP 257
-docstring conventions, to write a test suite and to write this README and the one of the package. The design of the project, the algorithms and the code were written by us.
+docstring conventions, to write a test suite and to help writing both this README and the one in the package. The design of the project, the algorithms and the code were written by us.
+
+[↑ Back to table of contents](#table-of-contents)
+
+## License
+
+See `LICENSE.md` at the root of this repository.
+
+[↑ Back to table of contents](#table-of-contents)
+

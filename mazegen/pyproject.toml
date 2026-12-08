@@ -7,18 +7,20 @@ name = "mazegen"
 version = "1.0.0"
 description = "Generate, solve and render rectangular mazes in the terminal"
 readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE.md"]
 authors = [
     {name = "tpinto-v",email = "tpinto-v@student.42lisboa.com"},
     {name = "jlandeir",email = "jlandeir@student.42lisboa.com"}
 ]
-requires-python = ">=3.10,<3.11"
-dependencies = [
-	"flake8",
-	"mypy"
-]
+requires-python = ">=3.10,<3.15"
+dependencies = []
 
 [dependency-groups]
-dev = []
+dev = [
+    "flake8",
+    "mypy",
+]
 
 [tool.uv]
 package = true

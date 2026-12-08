@@ -11,7 +11,6 @@ OUTPUT_FILE=maze.txt
 
 # Perfect maze
 PERFECT=True
-# consider 0, 1, yes, no ????????????????????
 
 # Optional seed
 # SEED=42
@@ -21,3 +20,6 @@ PERFECT=True
 
 # Optional frame duration
 # FRAME_DURATION=0.1
+
+# Optional 42 pattern
+# HAS_42=False

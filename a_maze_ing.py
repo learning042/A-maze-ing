@@ -1,4 +1,21 @@
-"""Main entry point for maze generation and interactive visualization."""
+"""
+Main entry point for maze generation and interactive visualization.
+
+Copyright (C) 2026  Thiago Vieira | Jorge Miranda
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>
+"""
 
 from mazegen import (
                      MazeGenerator,
@@ -33,7 +50,24 @@ def make_maze_from_config(
             wcolor: tuple[int, int, int] = COLORS["yellow"],
             fcolor: tuple[int, int, int] = COLORS["blue"]
             ) -> Maze | None:
-    """Generate a maze using the provided configuration and generator."""
+    """Generate a maze from the configuration with the given generator.
+
+    On an error or a Ctrl+C that escapes the generator, print a message and
+    terminate the program with status 1.
+
+    Args:
+        config: Validated maze configuration.
+        gen: Generator implementing the chosen algorithm.
+        wcolor: Wall color as an (r, g, b) tuple.
+        fcolor: Floor color as an (r, g, b) tuple.
+
+    Returns:
+        The generated maze, or None if the generation animation was
+        interrupted with Ctrl+C.
+
+    Raises:
+        SystemExit: If the maze could not be created.
+    """
     try:
         maze = gen.creator(
                             width=config.WIDTH,
@@ -58,7 +92,18 @@ def make_maze_from_config(
 
 
 def _exiting(status: int, sleep_time: float = 1) -> None:
-    """Display an exit message, restore the terminal, and terminate."""
+    """Show an exit message, restore the terminal and end the program.
+
+    Args:
+        status: Exit status passed to sys.exit().
+        sleep_time: Pause in seconds after each of the three dots.
+
+    Returns:
+        Never returns normally.
+
+    Raises:
+        SystemExit: Always.
+    """
     try:
         print("\nExiting", end="")
         for _ in range(3):
@@ -72,7 +117,17 @@ def _exiting(status: int, sleep_time: float = 1) -> None:
 
 
 def main() -> None:
-    """Load the configuration and run the interactive maze application."""
+    """Load the configuration and run the interactive maze application.
+
+    The path of the configuration file is read from sys.argv[1].
+
+    Returns:
+        None.
+
+    Raises:
+        SystemExit: If the arguments or configuration are invalid, the maze
+            cannot be created, or the user interrupts an animation.
+    """
     if len(sys.argv) != 2:
         print("Usage: python a_maze_ing.py config.txt", file=sys.stderr)
         sys.exit(1)

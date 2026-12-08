@@ -1,4 +1,22 @@
-"""Implement maze generation algorithms and their common interface."""
+"""
+Implement maze generation algorithms and their common interface.
+
+Copyright (C) 2026  Thiago Vieira | Jorge Miranda
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
 
 from .maze import Maze
 from abc import ABC, abstractmethod
@@ -23,7 +41,17 @@ class MazeGenerator(ABC):
     def generator(self,
                   maze: Maze,
                   ) -> Generator[Maze, None, Maze]:
-        """Generate a maze incrementally, yielding each intermediate state."""
+        """Carve a maze step by step.
+
+        Args:
+            maze: Maze with all walls closed, modified in place.
+
+        Yields:
+            The same maze after each step.
+
+        Returns:
+            The finished maze.
+        """
         ...
 
     def creator(self,
@@ -38,8 +66,28 @@ class MazeGenerator(ABC):
                 is_perfect: bool = True,
                 seed: int | None = None
                 ) -> Maze | None:
-        """
-        Create and animate a maze using the selected generation algorithm.
+        """Create and animate a maze with this generation algorithm.
+
+        Args:
+            width: Number of columns.
+            height: Number of rows.
+            end: Exit cell as (row, column).
+            start: Entry cell as (row, column).
+            wcolor: Wall color as an (r, g, b) tuple.
+            fcolor: Floor color as an (r, g, b) tuple.
+            has_42: Include the 42 icon. Ignored if the maze is too small.
+            frame_duration: Seconds between animation frames.
+            is_perfect: If False, add loops with Maze.pacman().
+            seed: Seed for the random module. None or 0 leaves it unseeded.
+
+        Returns:
+            The generated maze, or None if the animation was interrupted with
+            Ctrl+C.
+
+        Raises:
+            ValueError: If a dimension is not positive, the endpoints are equal
+                or one of them is in the 42 icon.
+            IndexError: If an endpoint is beyond the grid.
         """
         if width <= 0 or height <= 0:
             raise ValueError("Maze dimensions must be positive")
@@ -93,7 +141,17 @@ class DFSGenerator(MazeGenerator):
     def generator(self,
                   maze: Maze,
                   ) -> Generator[Maze, None, Maze]:
-        """Generate a maze by exploring unvisited neighbors with a stack."""
+        """Carve a maze with an iterative depth-first search from the start.
+
+        Args:
+            maze: Maze with all walls closed, modified in place.
+
+        Yields:
+            The same maze after each wall is opened.
+
+        Returns:
+            The finished maze.
+        """
         stack = [maze.get_cell(*maze.start)]
         maze.mark_visited(*maze.start)
         while stack:
@@ -116,7 +174,17 @@ class KruskalGenerator(MazeGenerator):
     def generator(self,
                   maze: Maze
                   ) -> Generator[Maze, None, Maze]:
-        """Generate a maze by connecting cells from distinct sets."""
+        """Carve a maze with randomized Kruskal's algorithm.
+
+        Args:
+            maze: Maze with all walls closed, modified in place.
+
+        Yields:
+            The same maze after each wall is opened.
+
+        Returns:
+            The finished maze.
+        """
         cell_set = DisjointSet([cell for row in maze.grid for cell in row])
         walls = maze.get_walls()
         while walls:
@@ -136,7 +204,17 @@ class AldousBroderGenerator(MazeGenerator):
     def generator(self,
                   maze: Maze
                   ) -> Generator[Maze, None, Maze]:
-        """Generate a maze by opening walls when visiting new cells."""
+        """Carve a maze with the Aldous-Broder random walk.
+
+        Args:
+            maze: Maze with all walls closed, modified in place.
+
+        Yields:
+            The same maze after each wall is opened.
+
+        Returns:
+            The finished maze.
+        """
         maze.turn_all_cells_unvisited()
         maze.mark_visited(*maze.start)
         curr = maze.get_cell(*maze.start)

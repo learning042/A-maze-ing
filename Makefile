@@ -54,7 +54,7 @@ venv:
 	fi
 
 clean:
-	find . -type d \( -name "__pycache__" -o -name ".mypy_cache" \) -prune -exec rm -rf {} +
+	find . -type d \( -name "__pycache__" -o -name ".mypy_cache" -o -name ".pytest_cache" \) -prune -exec rm -rf {} +
 
 lint:
 	@$(RUN) flake8 --extend-exclude=$(EXCLUDES) . ; \
