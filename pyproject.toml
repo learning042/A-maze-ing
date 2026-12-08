@@ -12,14 +12,7 @@ dependencies = [
     "pydantic>=2.0,<3",
     "flake8",
     "mypy",
-    "mazegen",
 ]
-
-[tool.uv]
-package = false
-
-[tool.uv.sources]
-mazegen = { path = "mazegen-1.0.0-py3-none-any.whl" }
 
 [dependency-groups]
 dev = [

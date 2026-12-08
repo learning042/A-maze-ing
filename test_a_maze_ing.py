@@ -24,19 +24,19 @@ from typing import NamedTuple
 
 import pytest
 
-from mazegen.src.mazegen.cell import Cell
-from mazegen.src.mazegen.disjoint_set import DisjointSet
-from mazegen.src.mazegen.maze import Maze
-from mazegen.src.mazegen.maze_gen import (
+from mazegen import Cell
+from mazegen import DisjointSet
+from mazegen import Maze
+from mazegen import (
     AldousBroderGenerator,
     DFSGenerator,
     KruskalGenerator,
     MazeGenerator,
 )
 from parsing import build_config, is_in_42
-from mazegen.src.mazegen.render import colorize_string
-from mazegen.src.mazegen.solve_maze import get_path, solve_maze
-from mazegen.src.mazegen.tuple_op import subtract_tuples, sum_tuples
+from mazegen import colorize_string
+from mazegen import get_path, solve_maze
+from mazegen.tuple_op import subtract_tuples, sum_tuples
 
 ROOT = Path(__file__).resolve().parent
 MAIN = ROOT / "a_maze_ing.py"
